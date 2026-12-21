@@ -4,7 +4,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { useRouter, usePathname } from "next/navigation";
 import { Search, Bell, Menu, X } from "lucide-react";
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect, useSyncExternalStore } from "react";
 import { useDebounce } from "@/hooks/useDebounce";
 import { useSearchAnime } from "@/hooks/useAnime";
 import { useAuthModal } from "@/store/useAuthModal";
@@ -15,6 +15,19 @@ import 'ldrs/react/Grid.css';
 import { NotificationPanel } from "@/components/notifications/NotificationPanel";
 import { useNotifications } from "@/hooks/useNotifications";
 import { WaveLogo } from "@/components/ui/WaveLogo";
+
+function subscribeScrollThreshold(callback: () => void) {
+  window.addEventListener("scroll", callback, { passive: true });
+  return () => window.removeEventListener("scroll", callback);
+}
+
+function getScrolledSnapshot() {
+  return window.scrollY > 24;
+}
+
+function getScrolledServerSnapshot() {
+  return false;
+}
 
 export function Navbar() {
   const router = useRouter();
@@ -32,6 +45,13 @@ export function Navbar() {
 
   const { data: searchResults, isLoading: isSearchLoading } = useSearchAnime(debouncedQuery);
   const { unreadCount } = useNotifications();
+  const isHeroPage = pathname === "/" || pathname.startsWith("/anime/");
+  const isScrolled = useSyncExternalStore(
+    subscribeScrollThreshold,
+    getScrolledSnapshot,
+    getScrolledServerSnapshot
+  );
+  const isTransparentNav = isHeroPage && !isScrolled && !isMobileMenuOpen && !isMobileSearchOpen && !isFocused;
 
   // Close dropdown when clicking outside
   useEffect(() => {
@@ -78,7 +98,13 @@ export function Navbar() {
   };
 
   return (
-    <nav className="fixed top-0 w-full z-50 bg-surface-glass/95 backdrop-blur-md border-b border-neon-crimson/20 shadow-[0_2px_16px_rgba(0,0,0,0.3)]">
+    <nav
+      className={`fixed top-0 w-full z-50 pt-[env(safe-area-inset-top,0px)] transition-all duration-300 ${
+        isTransparentNav
+          ? "bg-linear-to-b from-void-black/70 via-void-black/25 to-transparent border-b border-neon-crimson/20"
+          : "bg-surface-glass/95 backdrop-blur-md border-b border-neon-crimson/20 shadow-[0_2px_16px_rgba(0,0,0,0.3)]"
+      }`}
+    >
       <div className="flex items-center gap-2 px-margin-mobile sm:px-6 lg:px-margin-desktop py-2 md:py-3 w-full max-w-full">
         <div className="flex min-w-0 flex-1 items-center gap-3 lg:gap-gutter">
           <Link
@@ -437,7 +463,7 @@ export function Navbar() {
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search anime..."
-              className="bg-transparent !outline-none border-none text-on-surface font-label-caps text-label-caps w-full py-3 px-3 placeholder:text-on-surface-variant"
+              className="bg-transparent !outline-none border-none text-on-surface font-label-caps text-base sm:text-label-caps w-full py-3 px-3 placeholder:text-on-surface-variant"
               autoFocus
             />
             <button

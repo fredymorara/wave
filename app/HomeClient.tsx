@@ -8,9 +8,10 @@ import { timeAgo } from "@/lib/timeAgo";
 import { useMounted } from "@/hooks/useMounted";
 import { useDeferredLoad } from "@/hooks/useDeferredLoad";
 import { HeroCarousel } from "@/components/home/HeroCarousel";
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import { useRecentEpisodes, useSchedule, useTopThisWeek, useTrendingAnime } from "@/hooks/useAnime";
 import type { AniListAnime } from "@/lib/api/anilist";
+import { sanitizeAnimeHtml } from "@/lib/utils/sanitizeHtml";
 
 interface HomeClientProps {
   initialHeroAnime?: AniListAnime[];
@@ -33,6 +34,8 @@ export default function HomeClient({ initialHeroAnime = [] }: HomeClientProps) {
   // Hydration safe store access
   const history = useWatchStore((state) => state.history);
   const mounted = useMounted();
+  const [activeHeroIndex, setActiveHeroIndex] = useState(0);
+  const activeHero = heroAnimeList[activeHeroIndex] ?? heroAnimeList[0];
 
   const trendingRef = useRef<HTMLDivElement>(null);
   const scheduleRef = useRef<HTMLDivElement>(null);
@@ -46,7 +49,7 @@ export default function HomeClient({ initialHeroAnime = [] }: HomeClientProps) {
 
   const historyItems = Object.values(history).sort((a, b) => b.timestamp - a.timestamp).slice(0, 5);
   const renderRecentCard = (anime: (typeof recentEpisodes)[number], idx: number) => (
-    <Link key={`recent-${anime.idMal || anime.id}-${idx}`} href={`/anime/${anime.idMal}`} className="relative aspect-3/4 bg-surface-container rounded-none overflow-hidden group border border-transparent hover:border-cyber-cyan transition-colors duration-200 block clip-corner">
+    <Link key={`recent-${anime.idMal || anime.id}-${idx}`} href={`/anime/${anime.idMal || anime.id}`} className="relative aspect-3/4 bg-surface-container rounded-none overflow-hidden group border border-transparent hover:border-cyber-cyan transition-colors duration-200 block clip-corner">
       <Image
         src={anime.coverImage.extraLarge}
         alt={anime.title.english || anime.title.romaji || ""}
@@ -69,14 +72,32 @@ export default function HomeClient({ initialHeroAnime = [] }: HomeClientProps) {
   );
 
   return (
-    <div className="flex flex-col min-h-screen">
+    <div className="relative flex flex-col min-h-screen overflow-x-clip bg-void-black">
+      {/* Ambient Backdrop Layer (flicmovies.me style) */}
+      {activeHero && (
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 top-0 h-[185svh] overflow-hidden ambient-mask z-0 [contain:layout_style_paint]"
+        >
+          <Image
+            src={activeHero.backdropUrl || activeHero.bannerImage || activeHero.coverImage.extraLarge}
+            alt=""
+            fill
+            sizes="100vw"
+            className="object-cover object-top scale-125 blur-2xl md:blur-3xl saturate-150 opacity-45 md:opacity-50 transform-gpu transition-opacity duration-700"
+          />
+          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,rgba(255,0,60,0.12),transparent_62%)]" />
+          <div className="absolute inset-0 bg-linear-to-b from-void-black/10 via-void-black/45 to-void-black" />
+        </div>
+      )}
+
       {/* Hero Section via AniList Banners */}
       {heroAnimeList.length > 0 ? (
-        <HeroCarousel animeList={heroAnimeList} />
+        <HeroCarousel animeList={heroAnimeList} onActiveIndexChange={setActiveHeroIndex} />
       ) : isHeroError ? (
         <div
           role="alert"
-          className="mt-[57px] flex h-125 w-full flex-col items-center justify-center gap-4 bg-surface-container px-6 text-center md:mt-18 md:h-179"
+          className="flex h-[500px] w-full flex-col items-center justify-center gap-4 bg-surface-container px-6 text-center md:h-[660px]"
         >
           <p className="font-label-caps text-sm tracking-widest text-on-surface-variant">
             Featured anime could not be loaded.
@@ -92,7 +113,7 @@ export default function HomeClient({ initialHeroAnime = [] }: HomeClientProps) {
       ) : (
         <div
           aria-hidden="true"
-          className="mt-[57px] h-125 w-full bg-void-black md:mt-18 md:h-179"
+          className="h-[500px] w-full bg-void-black md:h-[660px]"
           style={{
             backgroundImage:
               "radial-gradient(ellipse at 70% 35%, rgba(0, 240, 255, 0.1), transparent 38%), radial-gradient(ellipse at 22% 78%, rgba(255, 0, 60, 0.1), transparent 42%), linear-gradient(180deg, #0b0b10, #020204)",
@@ -100,7 +121,7 @@ export default function HomeClient({ initialHeroAnime = [] }: HomeClientProps) {
         />
       )}
 
-      <div className="flex-1 space-y-12 py-12">
+      <div className="relative z-20 -mt-[9svh] md:-mt-[11svh] lg:-mt-[13svh] flex-1 space-y-12 pb-12">
         {/* Continue Watching Section */}
         {mounted && historyItems.length > 0 && (
           <section className="px-margin-mobile md:px-margin-desktop">
@@ -116,23 +137,23 @@ export default function HomeClient({ initialHeroAnime = [] }: HomeClientProps) {
                 <ChevronRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
               </Link>
             </div>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 xl:grid-cols-5 gap-gutter">
+            <div className="flex overflow-x-auto snap-x snap-mandatory hide-scrollbar gap-gutter pb-2 md:pb-0 md:grid md:grid-cols-2 lg:grid-cols-4 xl:grid-cols-5">
               {historyItems.map((item, idx) => {
                 const resume = getAnimeResumeInfo(item, item.max_episodes);
                 const targetEp = resume.episode;
                 const progressPct = resume.percentage;
 
                 return (
-                  <Link key={`history-${item.mal_id}-${idx}`} href={`/watch/${item.mal_id}/${targetEp}?lang=${item.language || "sub"}`} className="relative aspect-video bg-surface-container overflow-hidden group border border-outline-variant/30 hover:border-cyber-cyan transition-all block">
+                  <Link key={`history-${item.mal_id}-${idx}`} href={`/watch/${item.mal_id}/${targetEp}?lang=${item.language || "sub"}`} className="relative shrink-0 w-[78vw] sm:w-[46vw] md:w-auto snap-start aspect-video bg-surface-container overflow-hidden group border border-outline-variant/30 hover:border-cyber-cyan transition-all active:scale-[0.98] block">
                     <Image 
                       src={item.image_url} 
                       alt={item.title} 
                       fill 
                       loading={idx === 0 ? "eager" : "lazy"}
-                      className="object-cover opacity-60 group-hover:opacity-100 transition-opacity z-0"
+                      className="object-cover opacity-75 md:opacity-60 group-hover:opacity-100 transition-opacity z-0"
                     />
                     <div className="absolute inset-0 bg-linear-to-t from-void-black via-void-black/40 to-transparent z-0" />
-                    <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity z-10 bg-black/20">
+                    <div className="absolute inset-0 flex items-center justify-center opacity-85 md:opacity-0 md:group-hover:opacity-100 transition-opacity z-10 bg-black/15 md:bg-black/20">
                       <div className="bg-neon-crimson/90 clip-corner p-3 drop-shadow-[0_0_10px_rgba(255,0,60,0.8)]">
                         <Play className="text-void-black w-6 h-6 fill-current ml-1" />
                       </div>
@@ -184,16 +205,18 @@ export default function HomeClient({ initialHeroAnime = [] }: HomeClientProps) {
             </h2>
             <div className="flex gap-2">
               <button 
+                type="button"
                 onClick={() => scroll(trendingRef, 'left')}
                 aria-label="Scroll trending anime left"
-                className="bg-surface-container border border-outline-variant hover:border-cyber-cyan hover:text-cyber-cyan p-2 text-on-surface-variant transition-colors clip-corner cursor-pointer"
+                className="bg-surface-container border border-outline-variant hover:border-cyber-cyan hover:text-cyber-cyan p-2 text-on-surface-variant transition-all active:scale-95 clip-corner cursor-pointer"
               >
                 <ChevronLeft className="w-5 h-5" />
               </button>
               <button 
+                type="button"
                 onClick={() => scroll(trendingRef, 'right')}
                 aria-label="Scroll trending anime right"
-                className="bg-surface-container border border-outline-variant hover:border-cyber-cyan hover:text-cyber-cyan p-2 text-on-surface-variant transition-colors clip-corner cursor-pointer"
+                className="bg-surface-container border border-outline-variant hover:border-cyber-cyan hover:text-cyber-cyan p-2 text-on-surface-variant transition-all active:scale-95 clip-corner cursor-pointer"
               >
                 <ChevronRight className="w-5 h-5" />
               </button>
@@ -202,7 +225,7 @@ export default function HomeClient({ initialHeroAnime = [] }: HomeClientProps) {
           
           <div ref={trendingRef} className="flex overflow-x-auto gap-gutter px-1 md:px-2 pb-4 snap-x snap-mandatory hide-scrollbar scroll-smooth">
             {trendingAnime?.map((anime, idx) => (
-              <Link key={`trending-${anime.idMal || anime.id}-${idx}`} href={`/anime/${anime.idMal}`} className="relative shrink-0 w-50 md:w-62.5 aspect-2/3 bg-surface-container rounded-none overflow-hidden group snap-start border border-transparent hover:border-neon-crimson transition-colors duration-200 block clip-corner">
+              <Link key={`trending-${anime.idMal || anime.id}-${idx}`} href={`/anime/${anime.idMal || anime.id}`} className="relative shrink-0 w-50 md:w-62.5 aspect-2/3 bg-surface-container rounded-none overflow-hidden group snap-start border border-transparent hover:border-neon-crimson transition-colors duration-200 block clip-corner">
                 <Image 
                   src={anime.coverImage.extraLarge} 
                   alt={anime.title.english || anime.title.romaji || ""} 
@@ -243,7 +266,7 @@ export default function HomeClient({ initialHeroAnime = [] }: HomeClientProps) {
                   type="button"
                   aria-label="Scroll airing anime left"
                   onClick={() => scroll(scheduleRef, 'left')}
-                  className="bg-surface-container border border-outline-variant hover:border-data-purple hover:text-data-purple p-2 text-on-surface-variant transition-colors clip-corner"
+                  className="bg-surface-container border border-outline-variant hover:border-data-purple hover:text-data-purple p-2 text-on-surface-variant transition-all active:scale-95 clip-corner cursor-pointer"
                 >
                   <ChevronLeft className="w-5 h-5" />
                 </button>
@@ -251,7 +274,7 @@ export default function HomeClient({ initialHeroAnime = [] }: HomeClientProps) {
                   type="button"
                   aria-label="Scroll airing anime right"
                   onClick={() => scroll(scheduleRef, 'right')}
-                  className="bg-surface-container border border-outline-variant hover:border-data-purple hover:text-data-purple p-2 text-on-surface-variant transition-colors clip-corner"
+                  className="bg-surface-container border border-outline-variant hover:border-data-purple hover:text-data-purple p-2 text-on-surface-variant transition-all active:scale-95 clip-corner cursor-pointer"
                 >
                   <ChevronRight className="w-5 h-5" />
                 </button>
@@ -260,7 +283,7 @@ export default function HomeClient({ initialHeroAnime = [] }: HomeClientProps) {
             
             <div ref={scheduleRef} className="flex overflow-x-auto gap-gutter px-1 md:px-2 pb-4 snap-x snap-mandatory hide-scrollbar scroll-smooth">
               {scheduleAnime.map((anime, idx) => (
-                <Link key={`schedule-${anime.idMal || anime.id}-${idx}`} href={`/anime/${anime.idMal}`} className="relative shrink-0 w-70 h-24 bg-surface-container-low border border-outline-variant/30 flex items-center p-3 gap-4 group hover:border-data-purple hover:bg-surface-container transition-all snap-start clip-corner">
+                <Link key={`schedule-${anime.idMal || anime.id}-${idx}`} href={`/anime/${anime.idMal || anime.id}`} className="relative shrink-0 w-70 h-24 bg-surface-container-low border border-outline-variant/30 flex items-center p-3 gap-4 group hover:border-data-purple hover:bg-surface-container transition-all snap-start clip-corner">
                   <div className="relative w-16 h-full shrink-0">
                     <Image src={anime.coverImage.large} alt={anime.title.english || anime.title.romaji || ""} fill className="object-cover" />
                   </div>
@@ -304,7 +327,7 @@ export default function HomeClient({ initialHeroAnime = [] }: HomeClientProps) {
                       {topThisWeek[0].description && (
                         <p 
                           className="font-body-md text-on-surface-variant mt-2 line-clamp-2"
-                          dangerouslySetInnerHTML={{ __html: topThisWeek[0].description }}
+                          dangerouslySetInnerHTML={{ __html: sanitizeAnimeHtml(topThisWeek[0].description) }}
                         />
                       )}
                     </div>

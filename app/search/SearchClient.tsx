@@ -178,7 +178,7 @@ export default function SearchClient() {
             value={searchInput}
             onChange={(e) => setSearchInput(e.target.value)}
             placeholder="Search anime catalog by title, character, or studio..."
-            className="bg-transparent !outline-none border-none text-on-surface font-label-caps text-sm w-full py-2.5 px-3 placeholder:text-on-surface-variant/70"
+            className="bg-transparent !outline-none border-none text-on-surface font-label-caps text-base md:text-sm w-full py-2.5 px-3 placeholder:text-on-surface-variant/70"
           />
           {searchInput && (
             <button

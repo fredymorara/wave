@@ -5,9 +5,12 @@ import Link from "next/link";
 import { useState, useEffect, useMemo, useRef } from "react";
 import { Play, Star, MessageSquare, Mic } from "lucide-react";
 import { useAnimeDetails } from "@/hooks/useAnime";
+import { useAnimeArtwork } from "@/hooks/useAnimeArtwork";
 import { type AniListAnime, isSafeAnime } from "@/lib/api/anilist";
+import { sanitizeAnimeHtml } from "@/lib/utils/sanitizeHtml";
 import { RouteLoading } from "@/components/ui/RouteLoading";
 import { RouteLoadError } from "@/components/ui/RouteLoadError";
+import { AnimeTitleLogo } from "@/components/ui/AnimeTitleLogo";
 import { useAnimePageMetadata } from "@/hooks/useAnimePageMetadata";
 import { WatchlistButton } from "@/components/watchlist/WatchlistButton";
 import { useWatchStore, getAnimeResumeInfo } from "@/store/useWatchStore";
@@ -97,6 +100,13 @@ interface AnimeClientProps {
 
 export default function AnimeClient({ id }: AnimeClientProps) {
   const { data: anime, isLoading: isAnimeLoading, isError, refetch } = useAnimeDetails(id);
+  const artwork = useAnimeArtwork({
+    anilistId: anime?.id,
+    malId: anime?.idMal,
+    title: anime?.title.english || anime?.title.romaji,
+    format: anime?.format,
+    enabled: Boolean(anime),
+  });
   useAnimePageMetadata(anime);
   const [episodeChunk, setEpisodeChunk] = useState(0);
   const [language, setLanguage] = useState<"sub" | "dub">("sub");
@@ -120,7 +130,7 @@ export default function AnimeClient({ id }: AnimeClientProps) {
 
       if (bannerRef.current) {
         const parallaxY = currentY * 0.35;
-        const opacity = Math.max(0.4 - currentY / 1200, 0.1);
+        const opacity = Math.max(0.85 - currentY / 1400, 0.35);
 
         bannerRef.current.style.setProperty("--banner-y", `${parallaxY.toFixed(2)}px`);
         bannerRef.current.style.setProperty("--banner-opacity", `${opacity.toFixed(3)}`);
@@ -196,7 +206,7 @@ export default function AnimeClient({ id }: AnimeClientProps) {
   const targetEpisode = resumeInfo?.hasProgress ? resumeInfo.episode : 1;
   const effectiveResumeLang = (resumeInfo?.hasProgress ? resumeInfo.language : language) || "sub";
   const finalResumeLang = (effectiveResumeLang === "dub" && counts && counts.is_dub !== null && targetEpisode > counts.is_dub) ? "sub" : effectiveResumeLang;
-  
+
   const CHUNK_SIZE = 100;
   const numChunks = Math.ceil(episodeArray.length / CHUNK_SIZE);
   const currentEpisodes = useMemo(
@@ -235,41 +245,61 @@ export default function AnimeClient({ id }: AnimeClientProps) {
   }
 
   return (
-    <>
-      <div ref={bannerRef} className="relative w-full h-100 md:h-125 lg:h-150 mt-18 overflow-hidden">
-        <div className="absolute inset-0 bg-void-black z-0" />
-        <div 
-          className="absolute inset-0 z-0 mix-blend-screen will-change-transform scale-110 pointer-events-none"
-          style={{
-            transform: "translate3d(0, var(--banner-y, 0px), 0)",
-            opacity: "var(--banner-opacity, 0.4)",
-          }}
-        >
-          <Image 
-            src={anime.bannerImage || anime.coverImage.extraLarge} 
-            alt={anime.title.english || anime.title.romaji || ""} 
-            fill 
-            sizes="100vw"
-            className="object-cover"
-            priority
-          />
+    <div className="relative min-h-screen overflow-x-clip bg-void-black">
+      {/* Ambient Backdrop Layer (flicmovies.me style) */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-0 h-[135svh] overflow-hidden ambient-mask z-0 [contain:layout_style_paint]"
+      >
+        <Image
+          src={artwork.backdropUrl || anime.bannerImage || anime.coverImage.extraLarge}
+          alt=""
+          fill
+          sizes="100vw"
+          className="object-cover object-top scale-125 blur-2xl md:blur-3xl saturate-150 opacity-45 md:opacity-50 transform-gpu"
+        />
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,rgba(255,0,60,0.12),transparent_62%)]" />
+        <div className="absolute inset-0 bg-linear-to-b from-void-black/10 via-void-black/45 to-void-black" />
+      </div>
+
+      <div ref={bannerRef} className="relative z-10 w-full min-h-[480px] md:min-h-[560px] lg:min-h-[640px] flex items-end">
+        <div className="absolute inset-0 z-0 pointer-events-none hero-backdrop-mask">
+          <div
+            className="absolute inset-0 will-change-transform scale-105"
+            style={{
+              transform: "translate3d(0, var(--banner-y, 0px), 0)",
+              opacity: "var(--banner-opacity, 0.85)",
+            }}
+          >
+            <Image
+              src={artwork.backdropUrl || anime.bannerImage || anime.coverImage.extraLarge}
+              alt={anime.title.english || anime.title.romaji || ""}
+              fill
+              sizes="100vw"
+              className="object-cover object-center opacity-85 md:opacity-80"
+              priority
+            />
+          </div>
+          <div className="absolute inset-0 bg-linear-to-r from-void-black/85 via-void-black/35 to-transparent" />
+          <div className="md:hidden absolute inset-0 bg-linear-to-t from-void-black/70 via-void-black/25 to-transparent" />
+          <div className="absolute inset-x-0 top-0 h-32 bg-linear-to-b from-black/65 via-black/25 to-transparent" />
         </div>
-        <div className="absolute inset-0 bg-linear-to-t from-void-black via-void-black/80 to-transparent z-10 pointer-events-none" />
-        
-        <div className="absolute bottom-0 left-0 w-full z-20 px-margin-mobile md:px-margin-desktop pb-12">
-          <div className="flex flex-col md:flex-row items-end md:items-center gap-6">
-            <div className="relative w-32 h-48 md:w-48 md:h-72 shrink-0 border-2 border-outline-variant/30 shadow-[0_0_30px_rgba(255,0,60,0.2)] clip-corner bg-surface-container overflow-hidden hidden md:block">
-              <Image 
-                src={anime.coverImage.extraLarge || anime.coverImage.large} 
-                alt={anime.title.english || anime.title.romaji || ""} 
-                fill 
-                sizes="(max-width: 768px) 128px, 192px"
-                className="object-cover"
-                priority
-              />
-            </div>
-            
-            <div className="flex-1 flex flex-col gap-3">
+
+        <div className="relative z-20 w-full px-margin-mobile md:px-margin-desktop pt-24 md:pt-32 lg:pt-36 pb-10 md:pb-12">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-end">
+            <div className="lg:col-span-7 flex flex-col md:flex-row items-start md:items-center gap-6 min-w-0">
+              <div className="relative w-32 h-48 md:w-44 md:h-64 lg:w-48 lg:h-72 shrink-0 border-2 border-outline-variant/30 shadow-[0_0_30px_rgba(255,0,60,0.2)] clip-corner bg-surface-container overflow-hidden hidden md:block">
+                <Image
+                  src={anime.coverImage.extraLarge || anime.coverImage.large}
+                  alt={anime.title.english || anime.title.romaji || ""}
+                  fill
+                  sizes="(max-width: 768px) 128px, 192px"
+                  className="object-cover"
+                  priority
+                />
+              </div>
+
+              <div className="flex-1 min-w-0 flex flex-col gap-3">
               <div className="flex flex-wrap items-center gap-2 mb-1">
                 <span className="font-label-caps text-cyber-cyan uppercase tracking-widest border border-cyber-cyan px-2 py-0.5 text-xs clip-corner bg-cyber-cyan/10">
                   {anime.format || "TV"}
@@ -283,17 +313,22 @@ export default function AnimeClient({ id }: AnimeClientProps) {
                   &bull; {anime.status?.replace('_', ' ')}
                 </span>
               </div>
-              
-              <h1 className="font-headline-xl text-3xl md:text-5xl lg:text-display text-white leading-tight drop-shadow-[0_0_10px_rgba(255,255,255,0.2)]">
-                {anime.title.english || anime.title.romaji}
-              </h1>
-              
+
+              <AnimeTitleLogo
+                anilistId={anime.id}
+                malId={anime.idMal}
+                title={anime.title.english || anime.title.romaji || "Anime"}
+                format={anime.format}
+                size="details"
+                fallbackClassName="block font-headline-xl text-3xl md:text-5xl lg:text-display text-white leading-tight drop-shadow-[0_0_10px_rgba(255,255,255,0.2)]"
+              />
+
               <div className="flex flex-wrap items-center gap-4 mt-2">
                 <div className="flex items-center gap-1.5 text-neon-crimson font-bold font-headline-lg">
                   <Star className="w-5 h-5 fill-neon-crimson text-neon-crimson drop-shadow-[0_0_5px_#FF003C]" />
                   <span>{anime.averageScore ? `${(anime.averageScore / 10).toFixed(1)}/10` : "N/A"}</span>
                 </div>
-                
+
                 {counts && (
                   <div className="flex items-center gap-3 bg-surface-container px-3 py-1 clip-chip border border-outline-variant/30 font-label-caps text-xs">
                     <div className="flex items-center gap-1">
@@ -308,7 +343,7 @@ export default function AnimeClient({ id }: AnimeClientProps) {
                   </div>
                 )}
               </div>
-              
+
               <div className="flex flex-wrap gap-2 mt-4">
                 {anime.genres.map((g: string) => (
                   <span key={g} className="font-label-caps text-xs uppercase tracking-wider px-3 py-1 border border-outline-variant/30 text-on-surface-variant clip-chip">
@@ -316,11 +351,11 @@ export default function AnimeClient({ id }: AnimeClientProps) {
                   </span>
                 ))}
               </div>
-              
-              <div className="flex flex-wrap items-center gap-4 mt-6">
-                <Link 
+
+              <div className="flex flex-wrap items-center gap-3 sm:gap-4 mt-4 sm:mt-6">
+                <Link
                   href={`/watch/${id}/${targetEpisode}?lang=${finalResumeLang}`}
-                  className="flex items-center justify-center gap-2 bg-neon-crimson text-void-black font-label-caps font-bold px-8 py-4 clip-corner hover:bg-white hover:drop-shadow-[0_0_15px_rgba(255,0,60,0.6)] transition-all duration-300 scale-105 active:scale-95 group"
+                  className="flex items-center justify-center gap-2 bg-neon-crimson text-void-black font-label-caps font-bold px-6 sm:px-8 py-3.5 sm:py-4 clip-corner hover:bg-white hover:drop-shadow-[0_0_15px_rgba(255,0,60,0.6)] transition-all duration-300 sm:scale-105 active:scale-95 group"
                 >
                   <Play className="w-5 h-5 fill-void-black group-hover:scale-110 transition-transform" />
                   {resumeInfo?.hasProgress
@@ -328,37 +363,41 @@ export default function AnimeClient({ id }: AnimeClientProps) {
                         ? (anime.status === "FINISHED"
                             ? `COMPLETED • REPLAY EP ${resumeInfo.episode}`
                             : `CAUGHT UP (EP ${resumeInfo.episode}) • REPLAY`)
-                        : resumeInfo.isNextEpisode 
-                        ? `CONTINUE EP ${resumeInfo.episode}` 
+                        : resumeInfo.isNextEpisode
+                        ? `CONTINUE EP ${resumeInfo.episode}`
                         : `RESUME EP ${resumeInfo.episode}${resumeInfo.percentage > 0 ? ` (${resumeInfo.percentage}%)` : ""}`)
                     : "START WATCHING"}
                 </Link>
                 {resumeInfo?.hasProgress && (resumeInfo.episode > 1 || resumeInfo.isCompleted) && (
                   <Link
                     href={`/watch/${id}/1?lang=${language === "dub" && counts && counts.is_dub !== null && 1 > counts.is_dub ? "sub" : language}`}
-                    className="font-label-caps text-xs text-on-surface-variant hover:text-white border border-outline-variant/50 hover:border-cyber-cyan px-4 py-4 clip-chip transition-colors"
+                    className="font-label-caps text-xs text-on-surface-variant hover:text-white border border-outline-variant/50 hover:border-cyber-cyan px-4 py-4 clip-chip transition-all active:scale-95"
                   >
                     WATCH EP 1
                   </Link>
                 )}
                 <WatchlistButton animeId={id as string} />
               </div>
+              </div>
             </div>
+
+            <aside className="lg:col-span-5 min-w-0">
+              <div className="synopsis-copy bg-void-black/65 border border-outline-variant/25 border-l-2 border-l-neon-crimson/70 p-5 md:p-6 clip-corner">
+                <h2 className="mb-3 font-label-caps text-xs uppercase tracking-widest text-cyber-cyan">
+                  SYNOPSIS
+                </h2>
+                <div
+                  className="text-left font-body-md text-sm md:text-base leading-relaxed text-on-surface-variant"
+                  dangerouslySetInnerHTML={{ __html: sanitizeAnimeHtml(synopsis) }}
+                />
+              </div>
+            </aside>
           </div>
         </div>
       </div>
-      
-      <div className="w-full bg-void-black">
-        <section className="border-b border-outline-variant/20 px-margin-mobile py-8 md:px-margin-desktop">
-          <div className="synopsis-copy max-w-4xl">
-            <h2 className="mb-4 font-headline-xl text-xl tracking-wider text-on-surface">SYNOPSIS</h2>
-            <div
-              className="text-left font-body-md text-base leading-7 text-on-surface-variant md:text-justify md:text-lg md:leading-8"
-              dangerouslySetInnerHTML={{ __html: synopsis }}
-            />
-          </div>
-        </section>
-        
+
+      <div className="relative z-20 w-full">
+
         {anime.relations && anime.relations.length > 0 && (
           <section className="px-margin-mobile md:px-margin-desktop py-8 border-b border-outline-variant/20">
             <div className="flex items-center justify-between border-b border-outline-variant pb-4 mb-6">
@@ -368,10 +407,10 @@ export default function AnimeClient({ id }: AnimeClientProps) {
               {anime.relations.map((rel) => (
                 <Link key={rel.idMal} href={`/anime/${rel.idMal}`} className="flex gap-4 group hover:bg-surface-glass p-3 transition-colors border border-outline-variant/30 hover:border-neon-crimson clip-corner bg-surface-container/30">
                   <div className="relative w-16 h-24 shrink-0 bg-surface-container overflow-hidden clip-corner">
-                    <Image 
-                      src={rel.coverImage?.large || rel.coverImage?.extraLarge || ""} 
-                      alt={rel.title?.english || rel.title?.romaji || ""} 
-                      fill 
+                    <Image
+                      src={rel.coverImage?.large || rel.coverImage?.extraLarge || ""}
+                      alt={rel.title?.english || rel.title?.romaji || ""}
+                      fill
                       sizes="64px"
                       className="object-cover opacity-80 group-hover:opacity-100 group-hover:scale-105 transition-all duration-300"
                     />
@@ -406,18 +445,18 @@ export default function AnimeClient({ id }: AnimeClientProps) {
               )}
             </div>
             <div className="flex items-center gap-2 bg-surface-container px-2 py-1 clip-chip border border-outline-variant/30">
-              <button 
+              <button
                 type="button"
                 onClick={() => setLanguage("sub")}
                 className={`flex items-center gap-1.5 font-label-caps text-xs px-3 py-1.5 transition-all cursor-pointer clip-chip ${
-                  language === "sub" 
-                    ? 'bg-neon-crimson text-void-black font-bold shadow-[0_0_10px_rgba(255,0,60,0.5)]' 
+                  language === "sub"
+                    ? 'bg-neon-crimson text-void-black font-bold shadow-[0_0_10px_rgba(255,0,60,0.5)]'
                     : 'bg-surface-container-low text-on-surface-variant hover:bg-surface-glass hover:text-white'
                 }`}
               >
                 <MessageSquare className="w-3 h-3" /> SUB
               </button>
-              <button 
+              <button
                 type="button"
                 onClick={() => {
                   if (counts?.is_dub && counts.is_dub > 0) {
@@ -426,8 +465,8 @@ export default function AnimeClient({ id }: AnimeClientProps) {
                 }}
                 disabled={dubAvailabilityUnknown || dubUnavailable}
                 className={`flex items-center gap-1.5 font-label-caps text-xs px-3 py-1.5 transition-all clip-chip ${
-                  language === "dub" 
-                    ? 'bg-neon-crimson text-void-black font-bold shadow-[0_0_10px_rgba(255,0,60,0.5)]' 
+                  language === "dub"
+                    ? 'bg-neon-crimson text-void-black font-bold shadow-[0_0_10px_rgba(255,0,60,0.5)]'
                     : 'bg-surface-container-low text-on-surface-variant hover:bg-surface-glass hover:text-white'
                 } ${dubAvailabilityUnknown || dubUnavailable ? 'opacity-30 cursor-not-allowed pointer-events-none' : 'cursor-pointer'}`}
                 title={
@@ -449,7 +488,7 @@ export default function AnimeClient({ id }: AnimeClientProps) {
                 : "DUB audio is not listed for this title."}
             </p>
           )}
-          
+
           {/* Episode Pagination */}
           {numChunks > 1 && (
             <div className="flex flex-wrap gap-2 mb-4">
@@ -462,8 +501,8 @@ export default function AnimeClient({ id }: AnimeClientProps) {
                     key={`chunk-${start}-${end}`}
                     onClick={() => setEpisodeChunk(i)}
                     className={`font-label-caps text-xs px-4 py-2 border clip-chip transition-all ${
-                      episodeChunk === i 
-                        ? 'bg-neon-crimson border-neon-crimson text-void-black font-bold' 
+                      episodeChunk === i
+                        ? 'bg-neon-crimson border-neon-crimson text-void-black font-bold'
                         : 'bg-surface-container border-outline-variant text-on-surface-variant hover:border-cyber-cyan hover:text-cyber-cyan'
                     }`}
                   >
@@ -473,7 +512,7 @@ export default function AnimeClient({ id }: AnimeClientProps) {
               })}
             </div>
           )}
-          
+
           <div className="grid grid-cols-5 md:grid-cols-10 gap-2">
             {currentEpisodes.length > 0 ? (
               currentEpisodes.map((epNum) => {
@@ -483,8 +522,8 @@ export default function AnimeClient({ id }: AnimeClientProps) {
                 return (
                   <Link key={epNum} href={`/watch/${id}/${epNum}?lang=${targetLang}`}>
                     <div className={`relative bg-surface-container hover:bg-neon-crimson hover:text-void-black text-on-surface border transition-colors clip-chip text-center cursor-pointer flex items-center justify-center p-3 font-headline-lg ${
-                      isCurrentWatchEp 
-                        ? 'border-cyber-cyan text-cyber-cyan shadow-[0_0_10px_rgba(0,240,255,0.3)] bg-cyber-cyan/10 font-bold' 
+                      isCurrentWatchEp
+                        ? 'border-cyber-cyan text-cyber-cyan shadow-[0_0_10px_rgba(0,240,255,0.3)] bg-cyber-cyan/10 font-bold'
                         : 'border-outline-variant hover:border-neon-crimson'
                     }`}>
                       {epNum}
@@ -504,15 +543,15 @@ export default function AnimeClient({ id }: AnimeClientProps) {
           <div className="flex items-center justify-between border-b border-outline-variant pb-4">
             <h2 className="font-headline-xl text-xl text-on-surface tracking-wider">MORE LIKE THIS</h2>
           </div>
-          
+
           <div className="grid grid-cols-2 gap-4">
             {anime.recommendations?.slice(0, 6).map((rec) => (
               <div key={rec.idMal || ""} className="perspective-[1000px]">
                 <Link href={`/anime/${rec.idMal || ""}`} className="relative aspect-3/4 bg-surface-container overflow-hidden group border border-outline-variant/30 hover:border-cyber-cyan transition-all duration-300 block clip-corner transform hover:rotate-x-[4deg] hover:rotate-y-[-4deg] hover:shadow-[0_20px_40px_rgba(0,240,255,0.15)]">
-                  <Image 
-                    src={rec.coverImage?.extraLarge || ""} 
-                    alt={rec.title?.english || rec.title?.romaji || ""} 
-                    fill 
+                  <Image
+                    src={rec.coverImage?.extraLarge || ""}
+                    alt={rec.title?.english || rec.title?.romaji || ""}
+                    fill
                     sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 20vw"
                     className="object-cover opacity-80 group-hover:opacity-100 group-hover:scale-105 transition-all duration-500 z-0"
                   />
@@ -534,6 +573,6 @@ export default function AnimeClient({ id }: AnimeClientProps) {
           </div>
         </div>
       </section>
-    </>
+    </div>
   );
 }

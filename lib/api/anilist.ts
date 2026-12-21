@@ -35,6 +35,8 @@ export interface AniListAnime {
   } | null;
   recommendations?: AniListAnime[];
   relations?: (AniListAnime & { relationType: string })[];
+  logoUrl?: string | null;
+  backdropUrl?: string | null;
 }
 
 export function isSafeAnime(anime?: AniListAnime | null): boolean {

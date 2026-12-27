@@ -5,7 +5,7 @@ A modern, high-performance web application for tracking and watching anime. Buil
 ## 🚀 Tech Stack
 
 ### Frontend
-- **Framework**: Next.js 15 (App Router)
+- **Framework**: Next.js 16 (App Router)
 - **Library**: React 19
 - **Language**: TypeScript
 - **Styling**: Tailwind CSS v4
@@ -39,7 +39,7 @@ A modern, high-performance web application for tracking and watching anime. Buil
 Wave Anime relies on a decoupled architecture to avoid external API rate limits and deliver lightning-fast UI renders:
 
 1. **The Sync Backend (`/backend`)**: 
-   Since Vercel Serverless Functions have strict timeouts (10-60s), long-running synchronization logic is decoupled into a standalone Express backend hosted on Render. A cron job runs every 14 minutes to fetch real-time updates from Anikoto (paginated and rate-limited) and upserts them directly into our Neon Database.
+   Long-running synchronization logic is decoupled from the web runtime into a standalone Express backend hosted on Render. A cron job runs every 14 minutes to fetch real-time updates from Anikoto (paginated and rate-limited) and upserts them directly into our Neon Database.
    - **Resiliency & Fallbacks:** To manage free-tier compute limits (e.g. Neon DB compute hours or Render suspension), sync scripts (`scripts/sync.ts` and `scripts/full_sync.ts`) can be run manually or triggered via GitHub Actions. A detailed disaster recovery process is documented in `DB_MIGRATION_GUIDE.md`.
 2. **The Frontend (`/app`)**:
    Next.js fetches the synchronized data directly from our Neon DB for blazing-fast page loads. For rich metadata (like banners and characters), the frontend queries the AniList GraphQL API client-side.
@@ -104,6 +104,28 @@ Wave Anime utilizes a distinct Cyberpunk / Retrowave visual identity:
    npm install
    npm run dev
    ```
+
+### Deploy to Cloudflare Workers
+
+The site can be deployed as a Cloudflare Worker using [vinext](https://developers.cloudflare.com/workers/framework-guides/web-apps/nextjs/). The existing Next.js commands remain available; the Cloudflare workflow uses separate scripts:
+
+```bash
+pnpm run dev:vinext
+pnpm run build:vinext
+pnpm run start:vinext
+pnpm run deploy:vinext
+```
+
+Before deploying, configure these in the Cloudflare Worker settings:
+
+- Secrets: `DATABASE_URL`, `BETTER_AUTH_SECRET`
+- Variables: `BETTER_AUTH_URL`, `NEXT_PUBLIC_SITE_URL`, `ADMIN_EMAILS`
+
+Set both site URL variables to the production origin (for example, `https://waveanime.me`). `NEXT_PUBLIC_SITE_URL` is embedded during the build, so it must also be present in the environment that runs the deploy/build command. Keep secret values out of source control. The existing Neon database and Render sync service are unchanged by moving the web app.
+
+The Worker config uses Cloudflare's self-contained response store for the app's ISR/cache behavior. The compatibility check found no blocking incompatibilities; image optimization remains disabled, matching the existing `next.config.ts` behavior. vinext is currently beta, so run the Cloudflare preview and verify sign-in, API routes, and cached pages before changing production DNS.
+
+Cloudflare's [Free Workers plan](https://developers.cloudflare.com/workers/platform/pricing/) currently allows 100,000 requests per day and 10 ms of CPU time per request. Since this app renders pages and handles authentication server-side, monitor CPU usage and request volume; heavier traffic may require a paid Workers plan.
 
 ## 📜 License
 MIT

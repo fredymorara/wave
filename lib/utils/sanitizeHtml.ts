@@ -1,4 +1,4 @@
-import DOMPurify from "isomorphic-dompurify";
+import sanitizeHtml from "sanitize-html";
 
 const ALLOWED_TAGS = [
   "p",
@@ -18,16 +18,26 @@ const ALLOWED_TAGS = [
 const ALLOWED_ATTR = ["href", "target", "rel"];
 
 /**
- * Sanitizes upstream AniList HTML descriptions using DOMPurify with an
- * explicit tag/attribute allowlist and https?-only URI policy.
+ * Sanitizes upstream AniList HTML descriptions with an explicit
+ * tag/attribute allowlist and https?-only URI policy.
  */
 export function sanitizeAnimeHtml(html?: string | null): string {
   if (!html) return "";
 
-  return DOMPurify.sanitize(html, {
-    ALLOWED_TAGS,
-    ALLOWED_ATTR,
-    ALLOWED_URI_REGEXP: /^https?:\/\//i,
-    ALLOW_DATA_ATTR: false,
+  return sanitizeHtml(html, {
+    allowedTags: ALLOWED_TAGS,
+    allowedAttributes: { a: ALLOWED_ATTR },
+    allowedSchemes: ["http", "https"],
+    allowedSchemesAppliedToAttributes: ["href"],
+    allowProtocolRelative: false,
+    transformTags: {
+      a: (tagName, attributes) => {
+        const safeAttributes = { ...attributes };
+        if (!/^https?:\/\//i.test(safeAttributes.href ?? "")) {
+          delete safeAttributes.href;
+        }
+        return { tagName, attribs: safeAttributes };
+      },
+    },
   });
 }

@@ -190,6 +190,8 @@ async function fetchDbFallback<T>(params: Record<string, string | number>): Prom
       baseUrl = window.location.origin;
     } else if (process.env.NEXT_PUBLIC_SITE_URL) {
       baseUrl = process.env.NEXT_PUBLIC_SITE_URL;
+    } else if (process.env.BETTER_AUTH_URL) {
+      baseUrl = process.env.BETTER_AUTH_URL;
     } else if (process.env.VERCEL_URL) {
       baseUrl = `https://${process.env.VERCEL_URL}`;
     } else {

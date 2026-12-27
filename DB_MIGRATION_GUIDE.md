@@ -18,7 +18,7 @@ Because Wave Anime uses a decoupled cache architecture (`anime_episodes` can be 
 1. Log into the [Neon Console](https://console.neon.tech/).
 2. Click **New Project**.
 3. Set a project name (e.g., `wave-anime-db-2`).
-4. Select the region closest to your Vercel / Render deployment (e.g., `AWS us-east-1` or `eu-central-1`).
+4. Select the region closest to your web / background deployments (e.g., `AWS us-east-1` or `eu-central-1`).
 5. Copy the generated **Postgres Connection String** (with `?sslmode=require` / Pooled connection enabled).
    ```env
    DATABASE_URL="postgresql://neondb_owner:YOUR_PASSWORD@ep-sample-pooler.us-east-1.aws.neon.tech/neondb?sslmode=require"
@@ -81,17 +81,23 @@ psql "NEW_DATABASE_URL" < wave_user_data.sql
 ### Step 5: Update Deployment Environment Variables
 Update the `DATABASE_URL` in all active hosting environments:
 
-1. **Vercel (Frontend & API Routes)**:
+1. **Cloudflare Workers (Frontend & API Routes)**:
+   - In the Cloudflare dashboard, open the `wave-anime` Worker settings and configure `DATABASE_URL` and `BETTER_AUTH_SECRET` as secrets.
+   - Configure `BETTER_AUTH_URL`, `NEXT_PUBLIC_SITE_URL`, and `ADMIN_EMAILS` as variables. Set both site URLs to the production origin.
+   - Ensure `NEXT_PUBLIC_SITE_URL` is also present in the environment that runs the Cloudflare build/deploy command.
+   - Redeploy the Worker after changing its variables or secrets.
+
+2. **Vercel (if still serving the frontend)**:
    - Go to **Vercel Dashboard** → Select **Wave Anime** → **Settings** → **Environment Variables**.
    - Edit `DATABASE_URL` with the new connection string.
    - Trigger a **Redeploy** (Deployments → Redeploy latest commit).
 
-2. **Render (Sync & Express Backend)**:
+3. **Render (Sync & Express Backend)**:
    - Go to **Render Dashboard** → Select `wave-anime-backend` → **Environment**.
    - Update `DATABASE_URL`.
    - Click **Save Changes** (Render will automatically redeploy).
 
-3. **GitHub Actions (Automated Cron Sync)**:
+4. **GitHub Actions (Automated Cron Sync)**:
    - Go to **GitHub Repository** → **Settings** → **Secrets and variables** → **Actions**.
    - Update `DATABASE_URL` secret.
 

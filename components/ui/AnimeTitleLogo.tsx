@@ -17,13 +17,13 @@ interface AnimeTitleLogoProps {
 }
 
 const SIZE_CLASSES: Record<"hero" | "details" | "watch", string> = {
-  hero: "max-h-[clamp(4.5rem,18vw,13rem)] max-w-[min(85vw,620px)]",
+  hero: "max-h-[clamp(6.5rem,18vw,13rem)] max-w-[min(85vw,620px)]",
   details: "max-h-16 sm:max-h-24 md:max-h-36 lg:max-h-44 max-w-[min(65vw,220px)] sm:max-w-[360px] md:max-w-[480px]",
   watch: "max-h-12 sm:max-h-16 md:max-h-20 max-w-[200px] sm:max-w-[320px] md:max-w-[400px]",
 };
 
 const RESERVE_CLASSES: Record<"hero" | "details" | "watch", string> = {
-  hero: "min-h-[clamp(4.5rem,18vw,13rem)]",
+  hero: "min-h-[clamp(6.5rem,18vw,13rem)]",
   details: "min-h-14 sm:min-h-20 md:min-h-28",
   watch: "min-h-10 sm:min-h-14",
 };

@@ -82,7 +82,7 @@ psql "NEW_DATABASE_URL" < wave_user_data.sql
 Update the `DATABASE_URL` in all active hosting environments:
 
 1. **Cloudflare Workers (Frontend & API Routes)**:
-   - In the Cloudflare dashboard, open the `wave-anime` Worker settings and configure `DATABASE_URL` and `BETTER_AUTH_SECRET` as secrets.
+   - In the Cloudflare dashboard, open the `wave` Worker settings and configure `DATABASE_URL` and `BETTER_AUTH_SECRET` as secrets.
    - Configure `BETTER_AUTH_URL`, `NEXT_PUBLIC_SITE_URL`, and `ADMIN_EMAILS` as variables. Set both site URLs to the production origin.
    - Ensure `NEXT_PUBLIC_SITE_URL` is also present in the environment that runs the Cloudflare build/deploy command.
    - Redeploy the Worker after changing its variables or secrets.

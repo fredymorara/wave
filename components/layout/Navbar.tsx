@@ -135,7 +135,7 @@ export function Navbar() {
               aria-current={pathname === "/search" ? "page" : undefined}
               className={`${pathname === "/search" ? "text-neon-crimson border-b-2 border-neon-crimson pb-1" : "text-on-surface-variant hover:text-cyber-cyan"} transition-colors duration-200`}
             >
-              Catalog
+              Library
             </Link>
             <Link
               href="/continue-watching"
@@ -321,14 +321,14 @@ export function Navbar() {
                   setIsProfileMenuOpen(!isProfileMenuOpen);
                   setIsNotificationPanelOpen(false);
                 }}
-                className="w-8 h-8 bg-cyber-cyan text-void-black font-headline-md flex items-center justify-center uppercase clip-chip"
+                className="w-8 h-8 bg-cyber-cyan text-void-black font-headline-lg font-bold flex items-center justify-center uppercase clip-chip transition-transform active:scale-95 cursor-pointer"
               >
                 {session.user.name.charAt(0)}
               </button>
               {isProfileMenuOpen && (
                 <div className="absolute top-full right-0 mt-4 w-48 bg-surface-container border border-outline-variant/30 shadow-[0_10px_30px_rgba(0,0,0,0.8)] clip-corner flex flex-col z-50">
                   <div className="px-4 py-3 border-b border-outline-variant/20">
-                    <p className="font-headline-md text-sm text-on-surface truncate">{session.user.name}</p>
+                    <p className="font-headline-lg text-sm text-on-surface truncate">{session.user.name}</p>
                     <p className="font-label-caps text-xs text-on-surface-variant truncate">{session.user.email}</p>
                   </div>
                   <Link href="/profile" onClick={() => setIsProfileMenuOpen(false)} className="px-4 py-3 text-sm font-label-caps text-on-surface hover:bg-surface-glass transition-colors">Profile & Watchlist</Link>
@@ -339,7 +339,7 @@ export function Navbar() {
           ) : (
             <button 
               onClick={() => openModal('login')}
-              className="hidden xl:flex items-center gap-2 bg-neon-crimson/10 border border-neon-crimson text-neon-crimson px-4 py-2 font-label-caps text-xs clip-chip hover:bg-neon-crimson hover:text-void-black transition-colors"
+              className="hidden xl:flex items-center gap-2 bg-neon-crimson/10 border border-neon-crimson text-neon-crimson px-4 py-2 font-label-caps text-xs clip-chip hover:bg-neon-crimson hover:text-void-black transition-all active:scale-95 cursor-pointer"
             >
               <UserIcon className="w-4 h-4" /> LOG IN
             </button>
@@ -375,7 +375,7 @@ export function Navbar() {
               onClick={() => setIsMobileMenuOpen(false)}
               className={`flex min-h-12 items-center justify-center px-4 py-2 font-headline-lg text-2xl font-semibold uppercase transition-colors ${pathname === "/search" ? "text-white" : "text-on-surface-variant hover:text-cyber-cyan"}`}
             >
-              Catalog
+              Library
             </Link>
             <Link
               href="/continue-watching"
@@ -412,24 +412,24 @@ export function Navbar() {
             ) : session ? (
               <div className="flex flex-col gap-2">
                 <div className="flex items-center gap-3 mb-2">
-                  <div className="w-8 h-8 bg-cyber-cyan text-void-black font-headline-md flex items-center justify-center uppercase clip-chip">
+                  <div className="w-8 h-8 bg-cyber-cyan text-void-black font-headline-lg font-bold flex items-center justify-center uppercase clip-chip">
                     {session.user.name.charAt(0)}
                   </div>
                   <div>
-                    <p className="font-headline-md text-sm text-on-surface truncate">{session.user.name}</p>
+                    <p className="font-headline-lg text-sm text-on-surface truncate">{session.user.name}</p>
                     <p className="font-label-caps text-xs text-on-surface-variant truncate">{session.user.email}</p>
                   </div>
                 </div>
                 <Link 
                   href="/profile" 
                   onClick={() => setIsMobileMenuOpen(false)}
-                  className="w-full py-3 bg-surface-glass border border-neon-crimson shadow-[0_0_15px_rgba(255,0,60,0.5)] text-center font-label-caps text-xs clip-chip text-white hover:bg-neon-crimson hover:text-void-black transition-all"
+                  className="w-full py-3 bg-surface-glass border border-neon-crimson shadow-[0_0_15px_rgba(255,0,60,0.5)] text-center font-label-caps text-xs clip-chip text-white hover:bg-neon-crimson hover:text-void-black transition-all active:scale-[0.98]"
                 >
                   PROFILE & WATCHLIST
                 </Link>
                 <button 
                   onClick={() => { signOut(); setIsMobileMenuOpen(false); }}
-                  className="w-full py-3 bg-neon-crimson/10 border border-neon-crimson/30 text-center font-label-caps text-xs clip-chip text-neon-crimson"
+                  className="w-full py-3 bg-neon-crimson/10 border border-neon-crimson/30 text-center font-label-caps text-xs clip-chip text-neon-crimson transition-transform active:scale-[0.98]"
                 >
                   LOG OUT
                 </button>
@@ -440,7 +440,7 @@ export function Navbar() {
                   setIsMobileMenuOpen(false);
                   openModal('login');
                 }}
-                className="w-full py-3 bg-neon-crimson text-void-black font-headline-md uppercase text-sm clip-chip flex justify-center items-center gap-2"
+                className="w-full py-3 bg-neon-crimson text-void-black font-headline-lg font-bold uppercase text-sm clip-chip flex justify-center items-center gap-2 transition-transform active:scale-[0.98]"
               >
                 <UserIcon className="w-4 h-4" /> LOG IN
               </button>

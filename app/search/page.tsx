@@ -4,12 +4,12 @@ import SearchClient from "./SearchClient";
 import { RouteLoading } from "@/components/ui/RouteLoading";
 
 export const metadata: Metadata = {
-  title: "Browse Anime Catalog & Directory - Filter by Genre, Year & Rating",
+  title: "Browse Anime Library & Directory - Filter by Genre, Year & Rating",
   description:
     "Explore thousands of anime series and movies. Filter by genre, release year, format, rating, and status on Wave Anime. Fast search alternative to Aniwave and HiAnime.",
   keywords: [
     "browse anime",
-    "anime catalog",
+    "anime library",
     "anime genres",
     "action anime",
     "romance anime",
@@ -18,7 +18,7 @@ export const metadata: Metadata = {
     "aniwave search",
   ],
   openGraph: {
-    title: "Browse Anime Catalog & Directory | Wave Anime",
+    title: "Browse Anime Library & Directory | Wave Anime",
     description:
       "Explore thousands of anime series and movies with instant genre filters and cyber HUD.",
   },
@@ -28,7 +28,7 @@ export default function Page() {
   return (
     <Suspense 
       fallback={
-        <RouteLoading message="Loading catalog..." />
+        <RouteLoading message="Loading library..." />
       }
     >
       <SearchClient />

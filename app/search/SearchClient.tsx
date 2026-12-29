@@ -154,7 +154,7 @@ export default function SearchClient() {
               </>
             ) : (
               <>
-                Browse <span className="text-cyber-cyan">Anime Catalog</span>
+                Browse <span className="text-cyber-cyan">Anime Library</span>
               </>
             )}
           </h1>
@@ -173,11 +173,11 @@ export default function SearchClient() {
           <input
             ref={searchInputRef}
             id="catalog-search"
-            aria-label="Search anime catalog"
+            aria-label="Search anime library"
             type="text"
             value={searchInput}
             onChange={(e) => setSearchInput(e.target.value)}
-            placeholder="Search anime catalog by title, character, or studio..."
+            placeholder="Search anime library by title, character, or studio..."
             className="bg-transparent !outline-none border-none text-on-surface font-label-caps text-base md:text-sm w-full py-2.5 px-3 placeholder:text-on-surface-variant/70"
           />
           {searchInput && (
@@ -284,7 +284,7 @@ export default function SearchClient() {
           <SearchX className="w-12 h-12 text-neon-crimson mb-4" aria-hidden="true" />
           <h2 className="font-headline-xl text-on-surface text-xl">SEARCH COULD NOT LOAD</h2>
           <p className="text-on-surface-variant/70 mt-2 font-label-caps text-xs max-w-md">
-            The catalog request failed. Check your connection and try again.
+            The library request failed. Check your connection and try again.
           </p>
           <button
             type="button"

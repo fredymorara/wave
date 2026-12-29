@@ -238,7 +238,7 @@ export default function AnimeClient({ id }: AnimeClientProps) {
         <h1 className="font-headline-xl text-headline-xl">Anime not found</h1>
         <p className="max-w-md text-on-surface-variant">This title may have been removed or its page could not be found.</p>
         <Link href="/search" className="min-h-11 px-5 py-3 font-label-caps text-xs text-neon-crimson border border-neon-crimson/50 hover:bg-neon-crimson/10 transition-colors">
-          RETURN TO CATALOG
+          RETURN TO LIBRARY
         </Link>
       </div>
     );

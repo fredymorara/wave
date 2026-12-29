@@ -5,7 +5,6 @@ import Image from "next/image";
 import Link from "next/link";
 import { Play, ChevronLeft, ChevronRight } from "lucide-react";
 
-import { Button } from "@/components/ui/button";
 import { AnimeTitleLogo } from "@/components/ui/AnimeTitleLogo";
 import { AniListAnime } from "@/lib/api/anilist";
 
@@ -16,6 +15,7 @@ interface HeroCarouselProps {
 
 export function HeroCarousel({ animeList, onActiveIndexChange }: HeroCarouselProps) {
   const [activeIndex, setActiveIndex] = React.useState(0);
+  const [isPaused, setIsPaused] = React.useState(false);
   const [touchStart, setTouchStart] = React.useState<number | null>(null);
   const [touchEnd, setTouchEnd] = React.useState<number | null>(null);
 
@@ -26,9 +26,9 @@ export function HeroCarousel({ animeList, onActiveIndexChange }: HeroCarouselPro
   const slideDuration = 6000;
   const swipeThreshold = 50;
 
-  // Auto-slide logic
+  // Auto-slide logic (pauses on hover/focus or reduced motion)
   React.useEffect(() => {
-    if (!animeList || animeList.length < 2) return;
+    if (!animeList || animeList.length < 2 || isPaused) return;
     const motionPreference = window.matchMedia("(prefers-reduced-motion: reduce)");
     let interval: ReturnType<typeof setInterval> | undefined;
     const startAutoplay = () => {
@@ -46,7 +46,7 @@ export function HeroCarousel({ animeList, onActiveIndexChange }: HeroCarouselPro
       if (interval) clearInterval(interval);
       motionPreference.removeEventListener("change", startAutoplay);
     };
-  }, [animeList]);
+  }, [animeList, isPaused]);
 
   // Touch handlers for lightweight swipe detection (single-finger, cancel-safe)
   const handleTouchStart = (e: React.TouchEvent) => {
@@ -92,11 +92,30 @@ export function HeroCarousel({ animeList, onActiveIndexChange }: HeroCarouselPro
     setActiveIndex((prev) => (prev + 1) % animeList.length);
   };
 
+  const handleKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === "ArrowLeft") {
+      e.preventDefault();
+      scrollPrev();
+    } else if (e.key === "ArrowRight") {
+      e.preventDefault();
+      scrollNext();
+    }
+  };
+
   if (!animeList || animeList.length === 0) return null;
 
   return (
     <div 
-      className="relative z-10 w-full h-[76svh] md:h-[84svh] lg:h-[94svh] min-h-[520px] max-h-[1040px] overflow-hidden group"
+      className="relative z-10 w-full h-[72svh] sm:h-[78svh] md:h-[84svh] lg:h-[94svh] min-h-[480px] sm:min-h-[540px] max-h-[1040px] overflow-hidden group"
+      onMouseEnter={() => setIsPaused(true)}
+      onMouseLeave={() => setIsPaused(false)}
+      onFocus={() => setIsPaused(true)}
+      onBlur={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget as Node)) {
+          setIsPaused(false);
+        }
+      }}
+      onKeyDown={handleKeyDown}
       onTouchStart={handleTouchStart}
       onTouchMove={handleTouchMove}
       onTouchEnd={handleTouchEnd}
@@ -105,10 +124,12 @@ export function HeroCarousel({ animeList, onActiveIndexChange }: HeroCarouselPro
       {/* Absolute Layers for Crossfade */}
       {animeList.map((anime, index) => {
         const isActive = index === activeIndex;
+        const targetId = anime.idMal || anime.id;
 
         return (
           <div
-            key={anime.idMal || anime.id || index}
+            key={targetId || index}
+            aria-hidden={!isActive}
             className={`absolute inset-0 transition-opacity duration-1000 ease-in-out ${
               isActive ? "opacity-100 z-10" : "opacity-0 z-0 pointer-events-none"
             }`}
@@ -119,22 +140,35 @@ export function HeroCarousel({ animeList, onActiveIndexChange }: HeroCarouselPro
                 src={anime.backdropUrl || anime.bannerImage || anime.coverImage.extraLarge}
                 alt={anime.title.english || anime.title.romaji || "Anime"}
                 fill
+                priority={index === 0}
                 className={`object-cover object-center opacity-85 md:opacity-80 origin-center ${isActive ? "animate-ken-burns" : ""}`}
-                loading={isActive ? "eager" : "lazy"}
+                loading={isActive || index === 0 ? "eager" : "lazy"}
               />
-              <div className="absolute inset-0 bg-linear-to-r from-void-black/85 via-void-black/35 to-transparent" />
-              <div className="md:hidden absolute inset-0 bg-linear-to-t from-void-black/70 via-void-black/25 to-transparent" />
+              <div className="absolute inset-0 bg-linear-to-r from-void-black/90 via-void-black/40 to-transparent" />
+              <div className="md:hidden absolute inset-0 bg-linear-to-t from-void-black via-void-black/45 to-transparent" />
               <div className="absolute inset-x-0 top-0 h-32 bg-linear-to-b from-black/65 via-black/25 to-transparent" />
             </div>
 
             {/* Content with Sequential Staggers */}
-            <div className="relative z-20 px-margin-mobile md:px-margin-desktop w-full max-w-7xl h-full flex flex-col justify-end pt-20 pb-28 sm:pb-[14svh] md:pb-[15svh] lg:pb-[18svh]">
+            <div className="relative z-20 px-margin-mobile md:px-margin-desktop w-full max-w-7xl h-full flex flex-col justify-end pt-20 pb-8 sm:pb-14 md:pb-[15svh] lg:pb-[18svh]">
               
               <div 
-                className={`inline-block bg-surface-glass border border-neon-crimson text-neon-crimson font-label-caps text-label-caps px-3 py-1 mb-stack-md uppercase tracking-widest clip-chip shadow-[0_0_10px_rgba(255,0,60,0.3)] w-max transition-all duration-700 transform ${isActive ? "translate-y-0 opacity-100" : "translate-y-4 opacity-0"}`}
+                className={`flex flex-wrap items-center gap-2 mb-stack-md transition-all duration-700 transform ${isActive ? "translate-y-0 opacity-100" : "translate-y-4 opacity-0"}`}
                 style={{ transitionDelay: '100ms' }}
               >
-                #{index + 1} Trending
+                <span className="inline-block bg-void-black/85 backdrop-blur-md border border-neon-crimson text-neon-crimson font-label-caps text-label-caps px-3 py-1 uppercase tracking-widest clip-chip shadow-[0_0_12px_rgba(255,0,60,0.35)]">
+                  #{index + 1} Trending
+                </span>
+                {anime.averageScore && (
+                  <span className="inline-block bg-void-black/80 backdrop-blur-md border border-cyber-cyan/40 text-cyber-cyan font-label-caps text-label-caps px-2.5 py-1 uppercase tracking-wider clip-chip">
+                    {(anime.averageScore / 10).toFixed(1)} SCORE
+                  </span>
+                )}
+                {(anime.format || anime.seasonYear) && (
+                  <span className="hidden sm:inline-block bg-void-black/75 backdrop-blur-md border border-outline-variant/50 text-on-surface font-label-caps text-label-caps px-2.5 py-1 uppercase tracking-wider clip-chip">
+                    {[anime.format, anime.seasonYear].filter(Boolean).join(" • ")}
+                  </span>
+                )}
               </div>
               
               <AnimeTitleLogo
@@ -146,7 +180,7 @@ export function HeroCarousel({ animeList, onActiveIndexChange }: HeroCarouselPro
                 size="hero"
                 wrapperClassName={`mb-stack-md transition-all duration-500 transform ${isActive ? "translate-y-0 opacity-100" : "translate-y-2 opacity-0"}`}
                 style={{ transitionDelay: '200ms' }}
-                fallbackClassName="block font-display-lg text-3xl sm:text-display-lg-mobile md:text-display-lg text-white leading-tight line-clamp-2 max-w-4xl drop-shadow-[0_2px_18px_rgba(0,0,0,0.85)]"
+                fallbackClassName="block font-display-lg text-2xl sm:text-display-lg-mobile md:text-display-lg text-white leading-tight line-clamp-2 max-w-4xl drop-shadow-[0_2px_18px_rgba(0,0,0,0.85)]"
               />
               
               <div 
@@ -154,7 +188,7 @@ export function HeroCarousel({ animeList, onActiveIndexChange }: HeroCarouselPro
                 style={{ transitionDelay: '300ms' }}
               >
                 {anime.genres.slice(0, 3).map((g) => (
-                  <span key={g} className="px-2 py-1 bg-cyber-cyan/10 border border-cyber-cyan/20 clip-corner">
+                  <span key={g} className="px-2.5 py-1 bg-void-black/75 backdrop-blur-sm border border-cyber-cyan/30 clip-chip uppercase tracking-wider text-[11px] sm:text-xs">
                     {g}
                   </span>
                 ))}
@@ -162,7 +196,7 @@ export function HeroCarousel({ animeList, onActiveIndexChange }: HeroCarouselPro
 
               {anime.description && (
                 <p 
-                  className={`font-body-lg text-sm sm:text-base md:text-body-lg text-on-surface-variant max-w-2xl mb-stack-md sm:mb-stack-lg drop-shadow-[0_1px_10px_rgba(0,0,0,0.85)] line-clamp-2 sm:line-clamp-3 transition-all duration-700 transform ${isActive ? "translate-y-0 opacity-100" : "translate-y-4 opacity-0"}`}
+                  className={`font-body-lg text-sm sm:text-base md:text-body-lg text-on-surface/90 max-w-2xl mb-stack-md sm:mb-stack-lg drop-shadow-[0_1px_10px_rgba(0,0,0,0.9)] line-clamp-2 sm:line-clamp-3 transition-all duration-700 transform ${isActive ? "translate-y-0 opacity-100" : "translate-y-4 opacity-0"}`}
                   style={{ transitionDelay: '400ms' }}
                 >
                   {anime.description
@@ -174,15 +208,17 @@ export function HeroCarousel({ animeList, onActiveIndexChange }: HeroCarouselPro
               )}
               
               <div 
-                className={`flex flex-wrap gap-stack-md transition-all duration-700 transform ${isActive ? "translate-y-0 opacity-100" : "translate-y-4 opacity-0"}`}
+                className={`flex flex-wrap items-center gap-stack-md pr-28 sm:pr-0 transition-all duration-700 transform ${isActive ? "translate-y-0 opacity-100" : "translate-y-4 opacity-0"}`}
                 style={{ transitionDelay: '500ms' }}
               >
-                {anime.idMal && (
-                  <Link href={`/anime/${anime.idMal}`}>
-                    <Button className="flex items-center justify-center gap-2 bg-neon-crimson text-void-black font-label-caps font-bold uppercase tracking-widest px-6 sm:px-8 py-5 sm:py-6 clip-corner hover:bg-white hover:drop-shadow-[0_0_15px_rgba(255,0,60,0.6)] transition-all duration-300 sm:scale-105 active:scale-95 group border-none cursor-pointer">
-                      <Play className="w-5 h-5 mr-1 fill-void-black group-hover:scale-110 transition-transform" />
-                      WATCH NOW
-                    </Button>
+                {targetId && (
+                  <Link
+                    href={`/anime/${targetId}`}
+                    tabIndex={isActive ? 0 : -1}
+                    className="group inline-flex items-center justify-center gap-2.5 bg-neon-crimson text-void-black font-label-caps text-xs sm:text-sm font-bold uppercase tracking-widest px-7 sm:px-9 py-3.5 sm:py-4 clip-corner hover:bg-white hover:shadow-[0_0_24px_rgba(255,0,60,0.65)] transition-all duration-200 active:scale-[0.97] border-none cursor-pointer"
+                  >
+                    <Play className="w-4 h-4 sm:w-5 sm:h-5 fill-void-black group-hover:scale-110 transition-transform" />
+                    WATCH NOW
                   </Link>
                 )}
               </div>
@@ -193,7 +229,7 @@ export function HeroCarousel({ animeList, onActiveIndexChange }: HeroCarouselPro
       })}
 
       {/* Bottom-Right Hero Controls */}
-      <div className="pointer-events-none absolute inset-x-0 bottom-0 z-30 flex justify-end px-margin-mobile md:px-margin-desktop pb-16 sm:pb-24 md:pb-28 lg:pb-36">
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 z-30 flex justify-end px-margin-mobile md:px-margin-desktop pb-8 sm:pb-14 md:pb-28 lg:pb-36">
         <div className="pointer-events-auto flex flex-col items-end gap-2 sm:gap-3">
           <div className="flex items-center gap-2" role="region" aria-label="Hero Carousel Navigation">
             <button
@@ -215,7 +251,7 @@ export function HeroCarousel({ animeList, onActiveIndexChange }: HeroCarouselPro
           </div>
 
           {animeList.length > 1 && (
-            <div className="flex items-center gap-0.5 sm:gap-1" role="tablist" aria-label="Featured slides">
+            <div className="hidden sm:flex items-center gap-0.5 sm:gap-1" role="tablist" aria-label="Featured slides">
               {animeList.map((anime, index) => {
                 const isSelected = index === activeIndex;
                 return (
@@ -229,10 +265,10 @@ export function HeroCarousel({ animeList, onActiveIndexChange }: HeroCarouselPro
                     className="group/dot flex h-11 min-w-5 items-center justify-center px-1 cursor-pointer active:scale-95"
                   >
                     <span
-                      className={`block h-1.5 rounded-full transition-all duration-300 ${
+                      className={`block h-1.5 clip-chip transition-all duration-300 ${
                         isSelected
-                          ? "w-7 bg-neon-crimson shadow-[0_0_10px_rgba(255,0,60,0.8)]"
-                          : "w-1.5 bg-white/35 group-hover/dot:bg-white/65"
+                          ? "w-8 bg-neon-crimson shadow-[0_0_10px_rgba(255,0,60,0.8)]"
+                          : "w-2 bg-white/35 group-hover/dot:bg-white/70"
                       }`}
                     />
                   </button>

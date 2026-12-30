@@ -195,6 +195,48 @@ export function isSafeAnime(anime?: AniListAnime | null): boolean {
   return true;
 }
 
+function normalizeFranchiseKey(title?: string | null): string | null {
+  if (!title) return null;
+  const cleaned = title
+    .toLowerCase()
+    .replace(/\s*(?::|\-|–|—)?\s*(?:the\s+)?(?:final\s+season|season\s+\d+|\d+(?:st|nd|rd|th)\s+season|part\s+\d+|cour\s+\d+|chapter\s+\d+)\b.*$/i, "")
+    .replace(/\s+(?:ii|iii|iv|v|vi|vii|viii|ix|x|\d+)\s*$/i, "")
+    .replace(/[^a-z0-9\s]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+  return cleaned.length >= 3 ? cleaned : null;
+}
+
+export function dedupeHeroAnime(list: AniListAnime[]): AniListAnime[] {
+  const seenMalIds = new Set<number>();
+  const seenAniIds = new Set<number>();
+  const seenFranchises = new Set<string>();
+  const result: AniListAnime[] = [];
+
+  for (const anime of list) {
+    if (!anime) continue;
+
+    if (anime.idMal && seenMalIds.has(anime.idMal)) continue;
+    if (anime.id && seenAniIds.has(anime.id)) continue;
+
+    const engKey = normalizeFranchiseKey(anime.title?.english);
+    const romKey = normalizeFranchiseKey(anime.title?.romaji);
+
+    if ((engKey && seenFranchises.has(engKey)) || (romKey && seenFranchises.has(romKey))) {
+      continue;
+    }
+
+    if (anime.idMal) seenMalIds.add(anime.idMal);
+    if (anime.id) seenAniIds.add(anime.id);
+    if (engKey) seenFranchises.add(engKey);
+    if (romKey) seenFranchises.add(romKey);
+
+    result.push(anime);
+  }
+
+  return result;
+}
+
 const MEDIA_FIELDS = `
   id
   idMal

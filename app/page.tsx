@@ -1,12 +1,13 @@
 import { unstable_cache } from "next/cache";
-import { anilistApi, type AniListAnime } from "@/lib/api/anilist";
+import { anilistApi, dedupeHeroAnime, type AniListAnime } from "@/lib/api/anilist";
 import { resolveAnimeArtwork } from "@/lib/api/logo";
 import HomeClient from "./HomeClient";
 
 const getCachedHeroAnime = unstable_cache(
   async (): Promise<AniListAnime[]> => {
     try {
-      const heroList = await anilistApi.getTrending(10, 1);
+      const rawHeroList = await anilistApi.getTrending(15, 1);
+      const heroList = dedupeHeroAnime(rawHeroList).slice(0, 10);
       const enriched = await Promise.allSettled(
         heroList.map(async (anime) => {
           const { logoUrl, backdropUrl } = await resolveAnimeArtwork({
@@ -26,7 +27,7 @@ const getCachedHeroAnime = unstable_cache(
       return [];
     }
   },
-  ["home-hero-anime-v4"],
+  ["home-hero-anime-v5"],
   { revalidate: 60 * 60 }
 );
 

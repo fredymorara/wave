@@ -1,3 +1,4 @@
+/* eslint-disable @next/next/no-img-element */
 "use client";
 
 import * as React from "react";
@@ -5,8 +6,49 @@ import Image from "next/image";
 import Link from "next/link";
 import { Play, ChevronLeft, ChevronRight } from "lucide-react";
 
-import { AnimeTitleLogo } from "@/components/ui/AnimeTitleLogo";
+import { useAnimeArtwork } from "@/hooks/useAnimeArtwork";
 import { AniListAnime } from "@/lib/api/anilist";
+
+interface HeroSideLogoProps {
+  readonly anilistId?: number | null;
+  readonly malId?: number | null;
+  readonly title: string;
+  readonly format?: string | null;
+  readonly initialLogoUrl?: string | null;
+}
+
+function HeroSideLogo({
+  anilistId,
+  malId,
+  title,
+  format,
+  initialLogoUrl,
+}: HeroSideLogoProps) {
+  const [failedUrl, setFailedUrl] = React.useState<string | null>(null);
+  const hasInitialLogo = initialLogoUrl !== undefined;
+
+  const { logoUrl: queriedLogoUrl } = useAnimeArtwork({
+    anilistId,
+    malId,
+    title,
+    format,
+    enabled: !hasInitialLogo,
+  });
+
+  const logoUrl = hasInitialLogo ? initialLogoUrl : queriedLogoUrl;
+  if (!logoUrl || failedUrl === logoUrl) return null;
+
+  return (
+    <img
+      src={logoUrl}
+      alt=""
+      aria-hidden="true"
+      decoding="async"
+      onError={() => setFailedUrl(logoUrl)}
+      className="block h-auto w-auto object-contain object-right-bottom drop-shadow-[0_4px_24px_rgba(0,0,0,0.85)] max-h-24 max-w-[200px] lg:max-h-32 lg:max-w-[280px] xl:max-h-40 xl:max-w-[360px] 2xl:max-h-48 2xl:max-w-[440px]"
+    />
+  );
+}
 
 interface HeroCarouselProps {
   animeList: AniListAnime[];
@@ -152,79 +194,89 @@ export function HeroCarousel({ animeList, onActiveIndexChange }: HeroCarouselPro
             </div>
 
             {/* Content with Sequential Staggers */}
-            <div className="relative z-20 px-margin-mobile md:px-margin-desktop w-full max-w-7xl h-full flex flex-col justify-end pt-20 pb-8 sm:pb-14 md:pb-[15svh] lg:pb-[18svh]">
-              
-              <div 
-                className={`flex flex-wrap items-center gap-2 mb-stack-md transition-all duration-700 transform ${isActive ? "translate-y-0 opacity-100" : "translate-y-4 opacity-0"}`}
-                style={{ transitionDelay: '100ms' }}
-              >
-                <span className="inline-block bg-void-black/85 backdrop-blur-md border border-neon-crimson text-neon-crimson font-label-caps text-label-caps px-3 py-1 uppercase tracking-widest clip-chip shadow-[0_0_12px_rgba(255,0,60,0.35)]">
-                  #{index + 1} Trending
-                </span>
-                {anime.averageScore && (
-                  <span className="inline-block bg-void-black/80 backdrop-blur-md border border-cyber-cyan/40 text-cyber-cyan font-label-caps text-label-caps px-2.5 py-1 uppercase tracking-wider clip-chip">
-                    {(anime.averageScore / 10).toFixed(1)} SCORE
-                  </span>
-                )}
-                {(anime.format || anime.seasonYear) && (
-                  <span className="hidden sm:inline-block bg-void-black/75 backdrop-blur-md border border-outline-variant/50 text-on-surface font-label-caps text-label-caps px-2.5 py-1 uppercase tracking-wider clip-chip">
-                    {[anime.format, anime.seasonYear].filter(Boolean).join(" • ")}
-                  </span>
-                )}
-              </div>
-              
-              <AnimeTitleLogo
-                anilistId={anime.id}
-                malId={anime.idMal}
-                title={anime.title.english || anime.title.romaji || "Anime"}
-                format={anime.format}
-                initialLogoUrl={anime.logoUrl}
-                size="hero"
-                wrapperClassName={`mb-stack-md transition-all duration-500 transform ${isActive ? "translate-y-0 opacity-100" : "translate-y-2 opacity-0"}`}
-                style={{ transitionDelay: '200ms' }}
-                fallbackClassName="block font-display-lg text-2xl sm:text-display-lg-mobile md:text-display-lg text-white leading-tight line-clamp-2 max-w-4xl drop-shadow-[0_2px_18px_rgba(0,0,0,0.85)]"
-              />
-              
-              <div 
-                className={`flex flex-wrap gap-1.5 sm:gap-2 text-cyber-cyan font-label-caps text-xs sm:text-sm mb-stack-sm drop-shadow-md transition-all duration-700 transform ${isActive ? "translate-y-0 opacity-100" : "translate-y-4 opacity-0"}`}
-                style={{ transitionDelay: '300ms' }}
-              >
-                {anime.genres.slice(0, 3).map((g) => (
-                  <span key={g} className="px-2.5 py-1 bg-void-black/75 backdrop-blur-sm border border-cyber-cyan/30 clip-chip uppercase tracking-wider text-[11px] sm:text-xs">
-                    {g}
-                  </span>
-                ))}
-              </div>
-
-              {anime.description && (
-                <p 
-                  className={`font-body-lg text-sm sm:text-base md:text-body-lg text-on-surface/90 max-w-2xl mb-stack-md sm:mb-stack-lg drop-shadow-[0_1px_10px_rgba(0,0,0,0.9)] line-clamp-2 sm:line-clamp-3 transition-all duration-700 transform ${isActive ? "translate-y-0 opacity-100" : "translate-y-4 opacity-0"}`}
-                  style={{ transitionDelay: '400ms' }}
+            <div className="relative z-20 px-margin-mobile md:px-margin-desktop w-full h-full flex flex-col md:flex-row md:items-end md:justify-between gap-6 lg:gap-10 pt-20 pb-8 sm:pb-14 md:pb-[15svh] lg:pb-[18svh]">
+              {/* Left Column: Badges, English Title, Genres, Synopsis, CTA */}
+              <div className="flex flex-col justify-end min-w-0 max-w-xl lg:max-w-2xl">
+                <div
+                  className={`flex flex-wrap items-center gap-2 mb-stack-md transition-all duration-700 transform ${isActive ? "translate-y-0 opacity-100" : "translate-y-4 opacity-0"}`}
+                  style={{ transitionDelay: '100ms' }}
                 >
-                  {anime.description
-                    .replace(/<[^>]*>/g, ' ')
-                    .replace(/\s+/g, ' ')
-                    .replace(/(\(|<i>)?Source:.*$/i, '')
-                    .trim()}
-                </p>
-              )}
-              
-              <div 
-                className={`flex flex-wrap items-center gap-stack-md pr-28 sm:pr-0 transition-all duration-700 transform ${isActive ? "translate-y-0 opacity-100" : "translate-y-4 opacity-0"}`}
-                style={{ transitionDelay: '500ms' }}
-              >
-                {targetId && (
-                  <Link
-                    href={`/anime/${targetId}`}
-                    tabIndex={isActive ? 0 : -1}
-                    className="group inline-flex items-center justify-center gap-2.5 bg-neon-crimson text-void-black font-label-caps text-xs sm:text-sm font-bold uppercase tracking-widest px-7 sm:px-9 py-3.5 sm:py-4 clip-corner hover:bg-white hover:shadow-[0_0_24px_rgba(255,0,60,0.65)] transition-all duration-200 active:scale-[0.97] border-none cursor-pointer"
+                  <span className="inline-block bg-void-black/85 backdrop-blur-md border border-neon-crimson text-neon-crimson font-label-caps text-label-caps px-3 py-1 uppercase tracking-widest clip-chip shadow-[0_0_12px_rgba(255,0,60,0.35)]">
+                    #{index + 1} Trending
+                  </span>
+                  {anime.averageScore && (
+                    <span className="inline-block bg-void-black/80 backdrop-blur-md border border-cyber-cyan/40 text-cyber-cyan font-label-caps text-label-caps px-2.5 py-1 uppercase tracking-wider clip-chip">
+                      {(anime.averageScore / 10).toFixed(1)} SCORE
+                    </span>
+                  )}
+                  {(anime.format || anime.seasonYear) && (
+                    <span className="hidden sm:inline-block bg-void-black/75 backdrop-blur-md border border-outline-variant/50 text-on-surface font-label-caps text-label-caps px-2.5 py-1 uppercase tracking-wider clip-chip">
+                      {[anime.format, anime.seasonYear].filter(Boolean).join(" • ")}
+                    </span>
+                  )}
+                </div>
+
+                <h1
+                  className={`font-display-lg text-2xl sm:text-display-lg-mobile md:text-display-lg text-white leading-tight line-clamp-2 drop-shadow-[0_2px_18px_rgba(0,0,0,0.85)] mb-stack-md transition-all duration-500 transform ${isActive ? "translate-y-0 opacity-100" : "translate-y-2 opacity-0"}`}
+                  style={{ transitionDelay: '200ms' }}
+                >
+                  {anime.title.english || anime.title.romaji || "Anime"}
+                </h1>
+
+                <div
+                  className={`flex flex-wrap gap-1.5 sm:gap-2 text-cyber-cyan font-label-caps text-xs sm:text-sm mb-stack-sm drop-shadow-md transition-all duration-700 transform ${isActive ? "translate-y-0 opacity-100" : "translate-y-4 opacity-0"}`}
+                  style={{ transitionDelay: '300ms' }}
+                >
+                  {anime.genres.slice(0, 3).map((g) => (
+                    <span key={g} className="px-2.5 py-1 bg-void-black/75 backdrop-blur-sm border border-cyber-cyan/30 clip-chip uppercase tracking-wider text-[11px] sm:text-xs">
+                      {g}
+                    </span>
+                  ))}
+                </div>
+
+                {anime.description && (
+                  <p
+                    className={`font-body-lg text-sm sm:text-base md:text-body-lg text-on-surface/90 max-w-2xl mb-stack-md sm:mb-stack-lg drop-shadow-[0_1px_10px_rgba(0,0,0,0.9)] line-clamp-2 sm:line-clamp-3 transition-all duration-700 transform ${isActive ? "translate-y-0 opacity-100" : "translate-y-4 opacity-0"}`}
+                    style={{ transitionDelay: '400ms' }}
                   >
-                    <Play className="w-4 h-4 sm:w-5 sm:h-5 fill-void-black group-hover:scale-110 transition-transform" />
-                    WATCH NOW
-                  </Link>
+                    {anime.description
+                      .replace(/<[^>]*>/g, ' ')
+                      .replace(/\s+/g, ' ')
+                      .replace(/(\(|<i>)?Source:.*$/i, '')
+                      .trim()}
+                  </p>
                 )}
+
+                <div
+                  className={`flex flex-wrap items-center gap-stack-md pr-28 sm:pr-0 transition-all duration-700 transform ${isActive ? "translate-y-0 opacity-100" : "translate-y-4 opacity-0"}`}
+                  style={{ transitionDelay: '500ms' }}
+                >
+                  {targetId && (
+                    <Link
+                      href={`/anime/${targetId}`}
+                      tabIndex={isActive ? 0 : -1}
+                      className="group inline-flex items-center justify-center gap-2.5 bg-neon-crimson text-void-black font-label-caps text-xs sm:text-sm font-bold uppercase tracking-widest px-7 sm:px-9 py-3.5 sm:py-4 clip-corner hover:bg-white hover:shadow-[0_0_24px_rgba(255,0,60,0.65)] transition-all duration-200 active:scale-[0.97] border-none cursor-pointer"
+                    >
+                      <Play className="w-4 h-4 sm:w-5 sm:h-5 fill-void-black group-hover:scale-110 transition-transform" />
+                      WATCH NOW
+                    </Link>
+                  )}
+                </div>
               </div>
 
+              {/* Right Column: Decorative Title Logo (tablet/desktop/TV) */}
+              <div
+                className={`hidden md:flex flex-col items-end justify-end shrink-0 mb-24 lg:mb-28 pointer-events-none select-none transition-all duration-700 transform ${isActive ? "translate-y-0 opacity-95" : "translate-y-3 opacity-0"}`}
+                style={{ transitionDelay: '250ms' }}
+              >
+                <HeroSideLogo
+                  anilistId={anime.id}
+                  malId={anime.idMal}
+                  title={anime.title.english || anime.title.romaji || "Anime"}
+                  format={anime.format}
+                  initialLogoUrl={anime.logoUrl}
+                />
+              </div>
             </div>
           </div>
         );

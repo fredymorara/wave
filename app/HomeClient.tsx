@@ -8,9 +8,9 @@ import { timeAgo } from "@/lib/timeAgo";
 import { useMounted } from "@/hooks/useMounted";
 import { useDeferredLoad } from "@/hooks/useDeferredLoad";
 import { HeroCarousel } from "@/components/home/HeroCarousel";
-import { useRef, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { useRecentEpisodes, useSchedule, useTopThisWeek, useTrendingAnime } from "@/hooks/useAnime";
-import type { AniListAnime } from "@/lib/api/anilist";
+import { dedupeHeroAnime, type AniListAnime } from "@/lib/api/anilist";
 import { sanitizeAnimeHtml } from "@/lib/utils/sanitizeHtml";
 
 interface HomeClientProps {
@@ -31,11 +31,16 @@ export default function HomeClient({ initialHeroAnime = [] }: HomeClientProps) {
   const { data: topThisWeek = [], isPending: isTopPending } = useTopThisWeek(9, loadTopThisWeek);
   const { data: scheduleAnime = [], isPending: isSchedulePending } = useSchedule(15, loadSchedule);
 
+  const uniqueHeroAnimeList = useMemo(
+    () => dedupeHeroAnime(heroAnimeList).slice(0, 10),
+    [heroAnimeList]
+  );
+
   // Hydration safe store access
   const history = useWatchStore((state) => state.history);
   const mounted = useMounted();
   const [activeHeroIndex, setActiveHeroIndex] = useState(0);
-  const activeHero = heroAnimeList[activeHeroIndex] ?? heroAnimeList[0];
+  const activeHero = uniqueHeroAnimeList[activeHeroIndex] ?? uniqueHeroAnimeList[0];
 
   const trendingRef = useRef<HTMLDivElement>(null);
   const scheduleRef = useRef<HTMLDivElement>(null);
@@ -92,8 +97,8 @@ export default function HomeClient({ initialHeroAnime = [] }: HomeClientProps) {
       )}
 
       {/* Hero Section via AniList Banners */}
-      {heroAnimeList.length > 0 ? (
-        <HeroCarousel animeList={heroAnimeList} onActiveIndexChange={setActiveHeroIndex} />
+      {uniqueHeroAnimeList.length > 0 ? (
+        <HeroCarousel animeList={uniqueHeroAnimeList} onActiveIndexChange={setActiveHeroIndex} />
       ) : isHeroError ? (
         <div
           role="alert"

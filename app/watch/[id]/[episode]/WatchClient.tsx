@@ -4,7 +4,8 @@ import Link from "next/link";
 import Image from "next/image";
 import { useEffect, useState, useRef, useMemo, useCallback, useSyncExternalStore } from "react";
 import { ArrowLeft, MessageSquare, Mic, FastForward, Server, RotateCcw } from "lucide-react";
-import { useAnimeDetails } from "@/hooks/useAnime";
+import { useAnimeDetails, useAnimeSeasons } from "@/hooks/useAnime";
+import { SeasonSelector } from "@/components/watch/SeasonSelector";
 import { type AniListAnime, isSafeAnime } from "@/lib/api/anilist";
 import { sanitizeAnimeHtml } from "@/lib/utils/sanitizeHtml";
 import { RouteLoading } from "@/components/ui/RouteLoading";
@@ -103,7 +104,10 @@ function getApplicableWatchEpisodes(
 }
 
 function useEpisodeCounts(id: string, malId?: number | null, aniId?: number | null) {
-  const [counts, setCounts] = useState<{ is_sub: number | null; is_dub: number | null } | null>(null);
+  const [countsState, setCountsState] = useState<{
+    key: string;
+    data: { is_sub: number | null; is_dub: number | null } | null;
+  } | null>(null);
   const [loadedRequestKey, setLoadedRequestKey] = useState<string | null>(null);
   const requestKey = `${id}:${malId ?? ""}:${aniId ?? ""}`;
 
@@ -125,7 +129,10 @@ function useEpisodeCounts(id: string, malId?: number | null, aniId?: number | nu
           const data = await res.json();
           if (isMounted) {
             if (data && (typeof data.is_sub === 'number' || typeof data.is_dub === 'number' || data.is_sub !== undefined)) {
-              setCounts({ is_sub: data.is_sub ?? null, is_dub: data.is_dub ?? null });
+              setCountsState({
+                key: requestKey,
+                data: { is_sub: data.is_sub ?? null, is_dub: data.is_dub ?? null },
+              });
             }
           }
         }
@@ -141,7 +148,7 @@ function useEpisodeCounts(id: string, malId?: number | null, aniId?: number | nu
   }, [id, malId, aniId, requestKey]);
 
   return {
-    counts,
+    counts: countsState?.key === requestKey ? countsState.data : null,
     isLoading: Boolean(malId || aniId) && loadedRequestKey !== requestKey,
   };
 }
@@ -338,6 +345,7 @@ export default function WatchClient({ id, episode }: WatchClientProps) {
   const initLang = searchParams.get("lang") === "dub" ? "dub" : "sub";
 
   const { data: anime, isLoading: isAnimeLoading, isError, refetch } = useAnimeDetails(id);
+  const { seasons } = useAnimeSeasons(anime);
   useAnimePageMetadata(anime, episode);
   // Pass both MAL ID and AniList ID so the API can find the Anikoto row regardless of
   // which ID variant was used when syncing the database.
@@ -423,9 +431,9 @@ export default function WatchClient({ id, episode }: WatchClientProps) {
     return t;
   }, [id, episode]);
 
-  const [selectedChunk, setSelectedChunk] = useState<{ ep: string; chunk: number } | null>(null);
-  const activeChunk = (selectedChunk?.ep === episode) 
-    ? selectedChunk.chunk 
+  const [selectedChunk, setSelectedChunk] = useState<{ id: string; ep: string; chunk: number } | null>(null);
+  const activeChunk = (selectedChunk?.id === id && selectedChunk?.ep === episode)
+    ? selectedChunk.chunk
     : Math.floor(Math.max(0, epNum - 1) / 100);
 
   const baseEpisodes = calculateBaseWatchEpisodes(anime, counts, epNum);
@@ -653,6 +661,15 @@ export default function WatchClient({ id, episode }: WatchClientProps) {
             </div>
           </div>
 
+          {/* Season Selector */}
+          <SeasonSelector
+            seasons={seasons}
+            currentAnimeId={anime.id}
+            currentMalId={anime.idMal}
+            currentRouteId={id}
+            effectiveLanguage={effectiveLanguage}
+          />
+
           {/* Episode Selector */}
           <div>
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-outline-variant pb-4 mb-4">
@@ -675,7 +692,7 @@ export default function WatchClient({ id, episode }: WatchClientProps) {
                     <button
                       type="button"
                       key={`chunk-${s}-${e}`}
-                      onClick={() => setSelectedChunk({ ep: episode, chunk: i })}
+                      onClick={() => setSelectedChunk({ id, ep: episode, chunk: i })}
                       className={`font-label-caps text-xs px-4 py-2 border clip-chip transition-all cursor-pointer ${
                         activeChunk === i 
                           ? 'bg-neon-crimson border-neon-crimson text-void-black font-bold shadow-[0_0_10px_rgba(255,0,60,0.5)]' 

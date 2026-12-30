@@ -87,40 +87,73 @@ async function fetchAniZip(
   anilistId?: number | null,
   malId?: number | null
 ): Promise<AniZipResponse | null> {
-  if (!anilistId && !malId) return null;
-  const query = anilistId ? `anilist_id=${anilistId}` : `mal_id=${malId}`;
-  try {
-    const res = await fetch(`https://api.ani.zip/mappings?${query}`, {
-      next: { revalidate: 86400 },
-      signal: AbortSignal.timeout(4000),
-    });
-    if (!res.ok) return null;
-    return (await res.json()) as AniZipResponse;
-  } catch {
-    return null;
+  const fetchByQuery = async (query: string): Promise<AniZipResponse | null> => {
+    try {
+      const res = await fetch(`https://api.ani.zip/mappings?${query}`, {
+        next: { revalidate: 86400 },
+        signal: AbortSignal.timeout(4000),
+      });
+      if (!res.ok) return null;
+      return (await res.json()) as AniZipResponse;
+    } catch {
+      return null;
+    }
+  };
+
+  if (malId) {
+    const malResult = await fetchByQuery(`mal_id=${malId}`);
+    if (malResult?.mappings || (Array.isArray(malResult?.images) && malResult.images.length > 0)) {
+      return malResult;
+    }
+    if (anilistId && anilistId !== malId) {
+      return fetchByQuery(`anilist_id=${anilistId}`);
+    }
+    return malResult;
   }
+
+  if (anilistId) {
+    return fetchByQuery(`anilist_id=${anilistId}`);
+  }
+
+  return null;
 }
 
 async function fetchArmIds(
   anilistId?: number | null,
   malId?: number | null
 ): Promise<ArmResponse | null> {
-  if (!anilistId && !malId) return null;
-  const source = anilistId ? "anilist" : "myanimelist";
-  const id = anilistId || malId;
-  try {
-    const res = await fetch(
-      `https://arm.haglund.dev/api/v2/ids?source=${source}&id=${id}`,
-      {
-        next: { revalidate: 86400 },
-        signal: AbortSignal.timeout(3500),
-      }
-    );
-    if (!res.ok) return null;
-    return (await res.json()) as ArmResponse;
-  } catch {
-    return null;
+  const fetchBySource = async (source: string, id: number): Promise<ArmResponse | null> => {
+    try {
+      const res = await fetch(
+        `https://arm.haglund.dev/api/v2/ids?source=${source}&id=${id}`,
+        {
+          next: { revalidate: 86400 },
+          signal: AbortSignal.timeout(3500),
+        }
+      );
+      if (!res.ok) return null;
+      return (await res.json()) as ArmResponse;
+    } catch {
+      return null;
+    }
+  };
+
+  if (malId) {
+    const malResult = await fetchBySource("myanimelist", malId);
+    if (malResult?.imdb || malResult?.themoviedb) {
+      return malResult;
+    }
+    if (anilistId && anilistId !== malId) {
+      return fetchBySource("anilist", anilistId);
+    }
+    return malResult;
   }
+
+  if (anilistId) {
+    return fetchBySource("anilist", anilistId);
+  }
+
+  return null;
 }
 
 async function searchCinemetaImdbId(
@@ -149,7 +182,7 @@ async function searchCinemetaImdbId(
       const candidateId = m.imdb_id || m.id || "";
       if (!/^tt\d+$/.test(candidateId) || !m.name) return false;
       const norm = normalizeTitle(m.name);
-      return norm === normalizedTarget || norm.startsWith(normalizedTarget);
+      return norm === normalizedTarget || norm.startsWith(`${normalizedTarget} `);
     });
 
     if (exact) return exact.imdb_id || exact.id || null;

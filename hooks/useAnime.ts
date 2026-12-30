@@ -1,5 +1,6 @@
+import { useMemo } from "react";
 import { useQuery, useInfiniteQuery } from "@tanstack/react-query";
-import { anilistApi, type AniListAnime } from "@/lib/api/anilist";
+import { anilistApi, getDirectSeasonSeeds, type AniListAnime, type AnimeSeasonItem } from "@/lib/api/anilist";
 
 const cacheRequestedFor = new Set<number>();
 
@@ -99,6 +100,31 @@ export function useAnimeDetails(malId: string | number, initialData?: AniListAni
     enabled: !!malId,
     retry: false,
   });
+}
+
+export function useAnimeSeasons(anime?: AniListAnime): {
+  seasons: AnimeSeasonItem[];
+  isFetching: boolean;
+} {
+  const directSeeds = useMemo(
+    () => (anime ? getDirectSeasonSeeds(anime) : []),
+    [anime]
+  );
+  const hasChainRelations = directSeeds.length > 1;
+
+  const query = useQuery({
+    queryKey: ["anime", String(anime?.idMal || anime?.id || ""), "seasons"],
+    queryFn: () => anilistApi.getAnimeSeasons(anime!),
+    staleTime: 24 * 60 * 60 * 1000, // 24 hours
+    enabled: Boolean(anime && hasChainRelations),
+    retry: false,
+    placeholderData: hasChainRelations ? directSeeds : undefined,
+  });
+
+  return {
+    seasons: query.data ?? (hasChainRelations ? directSeeds : []),
+    isFetching: query.isFetching,
+  };
 }
 
 /**

@@ -28,7 +28,7 @@ export function useAnimeArtwork({
   const canQuery = enabled && Boolean(anilistId || malId || title);
 
   const query = useQuery<AnimeArtwork>({
-    queryKey: ["anime-artwork-en3", anilistId ?? null, malId ?? null, title ?? null],
+    queryKey: ["anime-artwork-en4", anilistId ?? null, malId ?? null, title ?? null],
     enabled: canQuery,
     staleTime: (q) => {
       const data = q.state.data;
@@ -44,7 +44,7 @@ export function useAnimeArtwork({
       if (malId) params.set("malId", String(malId));
       if (title) params.set("title", title);
       if (format) params.set("format", format);
-      params.set("v", "en3");
+      params.set("v", "en4");
       const res = await fetch(`/api/anime/logo?${params.toString()}`);
       if (!res.ok) {
         throw new Error(`Artwork lookup failed (${res.status})`);

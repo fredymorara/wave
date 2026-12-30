@@ -39,6 +39,144 @@ export interface AniListAnime {
   backdropUrl?: string | null;
 }
 
+export interface AnimeSeasonItem {
+  id: number;
+  idMal: number | null;
+  title: {
+    english: string | null;
+    romaji: string | null;
+  };
+  coverImage: {
+    extraLarge: string;
+    large: string;
+    color: string | null;
+  };
+  format: string | null;
+  status: string | null;
+  episodes: number | null;
+  seasonYear: number | null;
+  startDate?: {
+    year?: number | null;
+    month?: number | null;
+    day?: number | null;
+  } | null;
+}
+
+const SEASON_RELATION_TYPES = new Set(["PREQUEL", "SEQUEL"]);
+const SEASON_FORMATS = new Set(["TV", "TV_SHORT", "ONA", "OVA", "MOVIE", "SPECIAL"]);
+
+const SEASON_NODE_FIELDS = `
+  id
+  idMal
+  type
+  isAdult
+  title {
+    english
+    romaji
+  }
+  coverImage {
+    extraLarge
+    large
+    color
+  }
+  genres
+  format
+  status
+  episodes
+  seasonYear
+  startDate {
+    year
+    month
+    day
+  }
+`;
+
+function toSeasonItem(anime: AniListAnime): AnimeSeasonItem {
+  return {
+    id: anime.id,
+    idMal: anime.idMal ?? null,
+    title: {
+      english: anime.title?.english ?? null,
+      romaji: anime.title?.romaji ?? null,
+    },
+    coverImage: {
+      extraLarge: anime.coverImage?.extraLarge || "",
+      large: anime.coverImage?.large || "",
+      color: anime.coverImage?.color ?? null,
+    },
+    format: anime.format ?? null,
+    status: anime.status ?? null,
+    episodes: anime.episodes ?? null,
+    seasonYear: anime.seasonYear ?? null,
+    startDate: anime.startDate ?? null,
+  };
+}
+
+function isValidSeasonNode(node?: (AniListAnime & { type?: string; relationType?: string }) | null): boolean {
+  if (!node) return false;
+  if (!(node.idMal || node.id)) return false;
+  if (!isSafeAnime(node)) return false;
+  if (node.type === "MANGA") return false;
+  if (node.format && !SEASON_FORMATS.has(node.format)) return false;
+  return true;
+}
+
+function getSeasonSortKey(item: AnimeSeasonItem): number {
+  const year = item.startDate?.year ?? item.seasonYear ?? 9999;
+  const month = item.startDate?.month ?? 12;
+  const day = item.startDate?.day ?? 31;
+  return year * 10000 + month * 100 + day;
+}
+
+function mergeSeasonItem(existing: AnimeSeasonItem, incoming: AnimeSeasonItem): AnimeSeasonItem {
+  return {
+    id: existing.id || incoming.id,
+    idMal: existing.idMal ?? incoming.idMal ?? null,
+    title: {
+      english: existing.title.english || incoming.title.english,
+      romaji: existing.title.romaji || incoming.title.romaji,
+    },
+    coverImage: {
+      extraLarge: existing.coverImage.extraLarge || incoming.coverImage.extraLarge,
+      large: existing.coverImage.large || incoming.coverImage.large,
+      color: existing.coverImage.color || incoming.coverImage.color,
+    },
+    format: existing.format || incoming.format,
+    status: existing.status || incoming.status,
+    episodes: existing.episodes ?? incoming.episodes ?? null,
+    seasonYear: existing.seasonYear ?? incoming.seasonYear ?? null,
+    startDate: existing.startDate?.year ? existing.startDate : (incoming.startDate?.year ? incoming.startDate : existing.startDate ?? incoming.startDate),
+  };
+}
+
+function dedupeAndSortSeasons(items: AnimeSeasonItem[]): AnimeSeasonItem[] {
+  const byKey = new Map<number, AnimeSeasonItem>();
+  for (const item of items) {
+    const key = item.idMal ?? item.id;
+    const prev = byKey.get(key);
+    if (prev) {
+      byKey.set(key, mergeSeasonItem(prev, item));
+    } else {
+      byKey.set(key, item);
+    }
+  }
+  return Array.from(byKey.values()).sort((a, b) => {
+    const diff = getSeasonSortKey(a) - getSeasonSortKey(b);
+    if (diff !== 0) return diff;
+    return a.id - b.id;
+  });
+}
+
+export function getDirectSeasonSeeds(anime: AniListAnime): AnimeSeasonItem[] {
+  const seeds: AnimeSeasonItem[] = [toSeasonItem(anime)];
+  for (const rel of anime.relations || []) {
+    if (!SEASON_RELATION_TYPES.has(rel.relationType)) continue;
+    if (!isValidSeasonNode(rel as AniListAnime & { type?: string; relationType?: string })) continue;
+    seeds.push(toSeasonItem(rel));
+  }
+  return dedupeAndSortSeasons(seeds);
+}
+
 export function isSafeAnime(anime?: AniListAnime | null): boolean {
   if (!anime) return false;
   if (anime.isAdult) return false;
@@ -851,5 +989,93 @@ export const anilistApi = {
     }
 
     return results;
+  },
+
+  getAnimeSeasons: async (anime: AniListAnime): Promise<AnimeSeasonItem[]> => {
+    const directSeeds = getDirectSeasonSeeds(anime);
+    if (directSeeds.length <= 1) {
+      return [toSeasonItem(anime)];
+    }
+
+    const collected = new Map<number, AnimeSeasonItem>();
+    const visited = new Set<number>();
+    const queue: number[] = [];
+
+    const addNode = (node: AniListAnime) => {
+      const item = toSeasonItem(node);
+      const existing = collected.get(item.id);
+      collected.set(item.id, existing ? mergeSeasonItem(existing, item) : item);
+      if (!visited.has(item.id) && collected.size <= 30) {
+        visited.add(item.id);
+        queue.push(item.id);
+      }
+    };
+
+    if (anime.id) {
+      visited.add(anime.id);
+      collected.set(anime.id, toSeasonItem(anime));
+    }
+    for (const rel of anime.relations || []) {
+      if (!SEASON_RELATION_TYPES.has(rel.relationType)) continue;
+      if (!isValidSeasonNode(rel as AniListAnime & { type?: string; relationType?: string })) continue;
+      addNode(rel);
+    }
+
+    if (!isAniListCircuitOpen() && anime.id && anime.id !== anime.idMal) {
+      const MAX_ITERATIONS = 4;
+      const MAX_NODES = 30;
+      const query = `
+        query($ids: [Int]) {
+          Page(page: 1, perPage: 50) {
+            media(id_in: $ids, type: ANIME, isAdult: false) {
+              ${SEASON_NODE_FIELDS}
+              relations {
+                edges {
+                  relationType
+                  node {
+                    ${SEASON_NODE_FIELDS}
+                  }
+                }
+              }
+            }
+          }
+        }
+      `;
+
+      type SeasonChainNode = AniListAnime & {
+        type?: string;
+        relations?: {
+          edges: {
+            relationType: string;
+            node: AniListAnime & { type?: string };
+          }[];
+        };
+      };
+
+      for (let i = 0; i < MAX_ITERATIONS && queue.length > 0 && collected.size < MAX_NODES; i++) {
+        const batchIds = queue.splice(0, queue.length);
+        try {
+          const data = await fetchAniList<{ Page: { media: SeasonChainNode[] } }>(query, { ids: batchIds });
+          for (const mediaNode of data?.Page?.media || []) {
+            if (!isValidSeasonNode(mediaNode)) continue;
+            const item = toSeasonItem(mediaNode);
+            const existing = collected.get(item.id);
+            collected.set(item.id, existing ? mergeSeasonItem(existing, item) : item);
+
+            for (const edge of mediaNode.relations?.edges || []) {
+              if (!SEASON_RELATION_TYPES.has(edge.relationType)) continue;
+              if (!isValidSeasonNode(edge.node)) continue;
+              if (collected.size >= MAX_NODES && !collected.has(edge.node.id)) continue;
+              addNode(edge.node);
+            }
+          }
+        } catch (err) {
+          console.warn("[AniList getAnimeSeasons] Chain resolution failed, using collected seeds:", err);
+          break;
+        }
+      }
+    }
+
+    return dedupeAndSortSeasons(Array.from(collected.values()));
   },
 };

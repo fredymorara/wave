@@ -275,7 +275,7 @@ function mapKitsuToAniList(kitsuItem: KitsuItem, malId?: number | null): AniList
   else if (attrs.status === "unreleased" || attrs.status === "upcoming") status = "NOT_YET_RELEASED";
   else status = attrs.status || null;
 
-  const resolvedMalId = malId || Number(attrs.slug) || Number(kitsuItem.id) || null;
+  const resolvedMalId = malId ?? null;
   const titleEnglish = attrs.titles?.en || attrs.canonicalTitle || null;
   const titleRomaji = attrs.titles?.en_jp || attrs.canonicalTitle || titleEnglish;
 
@@ -336,26 +336,28 @@ function parseKitsuDataWithMappings(kitsuResponse: KitsuResponse<KitsuItem[]>): 
     });
   }
 
-  return kitsuResponse.data.map((item) => {
-    let malId: number | null = null;
-    let aniId: number | null = null;
-    const mappingRefs = item.relationships?.mappings?.data;
-    if (Array.isArray(mappingRefs)) {
-      for (const ref of mappingRefs) {
-        if (mappingToMalId.has(ref.id)) {
-          malId = mappingToMalId.get(ref.id)!;
-        }
-        if (mappingToAniId.has(ref.id)) {
-          aniId = mappingToAniId.get(ref.id)!;
+  return kitsuResponse.data
+    .map((item) => {
+      let malId: number | null = null;
+      let aniId: number | null = null;
+      const mappingRefs = item.relationships?.mappings?.data;
+      if (Array.isArray(mappingRefs)) {
+        for (const ref of mappingRefs) {
+          if (mappingToMalId.has(ref.id)) {
+            malId = mappingToMalId.get(ref.id)!;
+          }
+          if (mappingToAniId.has(ref.id)) {
+            aniId = mappingToAniId.get(ref.id)!;
+          }
         }
       }
-    }
-    const anime = mapKitsuToAniList(item, malId);
-    if (aniId) {
-      anime.id = aniId;
-    }
-    return anime;
-  });
+      const anime = mapKitsuToAniList(item, malId);
+      if (aniId) {
+        anime.id = aniId;
+      }
+      return anime;
+    })
+    .filter((item) => Boolean(item.idMal));
 }
 
 function deduplicateAnime(list: AniListAnime[]): AniListAnime[] {
@@ -493,7 +495,7 @@ function parseJikanRecommendations(recsData?: JikanRecommendation[]): AniListAni
   return recs;
 }
 
-async function fetchKitsuAnimeDetails(malId: number, idOrMalId: number | string): Promise<AniListAnime | null> {
+async function fetchKitsuAnimeDetails(malId: number): Promise<AniListAnime | null> {
   try {
     const mappedData = await fetchKitsu<KitsuResponse<KitsuItem>>(
       `/mappings?filter[external_site]=myanimelist/anime&filter[external_id]=${malId}&include=item`
@@ -509,15 +511,6 @@ async function fetchKitsuAnimeDetails(malId: number, idOrMalId: number | string)
     }
   } catch (e) {
     console.warn(`[Kitsu getAnimeDetails] Mapping lookup failed:`, e);
-  }
-
-  try {
-    const directData = await fetchKitsu<KitsuResponse<KitsuItem>>(`/anime/${idOrMalId}`);
-    if (directData?.data) {
-      return mapKitsuToAniList(directData.data, malId);
-    }
-  } catch (e) {
-    console.warn(`[Kitsu getAnimeDetails] Direct ID lookup failed:`, e);
   }
 
   return null;
@@ -810,7 +803,7 @@ export const jikanApi = {
     }
 
     // 2. Fallback to Kitsu
-    const kitsuMedia = await fetchKitsuAnimeDetails(malId, idOrMalId);
+    const kitsuMedia = await fetchKitsuAnimeDetails(malId);
     if (kitsuMedia) {
       if (!isSafeAnime(kitsuMedia)) {
         throw new Error("Anime not found (content restricted)");

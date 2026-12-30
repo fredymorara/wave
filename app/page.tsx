@@ -26,7 +26,7 @@ const getCachedHeroAnime = unstable_cache(
       return [];
     }
   },
-  ["home-hero-anime-v3"],
+  ["home-hero-anime-v4"],
   { revalidate: 60 * 60 }
 );
 

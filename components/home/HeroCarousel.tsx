@@ -19,9 +19,11 @@ export function HeroCarousel({ animeList, onActiveIndexChange }: HeroCarouselPro
   const [touchStart, setTouchStart] = React.useState<number | null>(null);
   const [touchEnd, setTouchEnd] = React.useState<number | null>(null);
 
+  const safeActiveIndex = animeList.length > 0 ? activeIndex % animeList.length : 0;
+
   React.useEffect(() => {
-    onActiveIndexChange?.(activeIndex);
-  }, [activeIndex, onActiveIndexChange]);
+    onActiveIndexChange?.(safeActiveIndex);
+  }, [safeActiveIndex, onActiveIndexChange]);
 
   const slideDuration = 6000;
   const swipeThreshold = 50;
@@ -123,7 +125,7 @@ export function HeroCarousel({ animeList, onActiveIndexChange }: HeroCarouselPro
     >
       {/* Absolute Layers for Crossfade */}
       {animeList.map((anime, index) => {
-        const isActive = index === activeIndex;
+        const isActive = index === safeActiveIndex;
         const targetId = anime.idMal || anime.id;
 
         return (
@@ -253,7 +255,7 @@ export function HeroCarousel({ animeList, onActiveIndexChange }: HeroCarouselPro
           {animeList.length > 1 && (
             <div className="hidden sm:flex items-center gap-0.5 sm:gap-1" role="tablist" aria-label="Featured slides">
               {animeList.map((anime, index) => {
-                const isSelected = index === activeIndex;
+                const isSelected = index === safeActiveIndex;
                 return (
                   <button
                     key={`dot-${anime.idMal || anime.id}-${index}`}

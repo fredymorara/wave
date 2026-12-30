@@ -551,8 +551,8 @@ export default function WatchClient({ id, episode }: WatchClientProps) {
           )}
 
           {/* Player Controls Bar */}
-          <div className="w-full bg-surface-container-lowest border-b border-surface-variant p-4 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-            <div>
+          <div className="w-full bg-transparent sm:bg-surface-container-lowest border-b border-outline-variant/40 sm:border-surface-variant px-0 py-3 sm:p-4 flex flex-col 2xl:flex-row 2xl:justify-between items-start 2xl:items-center gap-3 sm:gap-4">
+            <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2 mb-1">
                 <span className="font-label-caps text-cyber-cyan uppercase tracking-widest border border-cyber-cyan px-2 py-0.5 text-xs clip-corner bg-cyber-cyan/10">
                   {anime.format || "TV"}
@@ -571,93 +571,104 @@ export default function WatchClient({ id, episode }: WatchClientProps) {
               />
             </div>
 
-            <div className="w-full sm:w-auto flex flex-wrap items-center justify-between sm:justify-start gap-2.5 sm:gap-3 bg-surface-container px-3 sm:px-4 py-2 clip-chip border border-outline-variant/30">
-              {/* Server Switcher */}
-              <div className="flex items-center gap-1.5" role="group" aria-label="Streaming server">
-                <button
-                  type="button"
-                  aria-pressed={activeSource === "anipm"}
-                  onClick={() => selectSource("anipm")}
-                  className={`flex items-center gap-1.5 font-label-caps text-xs px-3 py-1.5 transition-all active:scale-95 cursor-pointer clip-chip ${
-                    activeSource === "anipm"
-                      ? 'bg-neon-crimson text-void-black font-bold shadow-[0_0_10px_rgba(255,0,60,0.5)]'
-                      : 'bg-surface-container-low text-on-surface-variant hover:bg-surface-glass hover:text-white'
-                  }`}
-                  title="Primary server (ani.pm)"
-                >
-                  <Server className="w-3 h-3" /> SRV 1
-                </button>
-                <button
-                  type="button"
-                  aria-pressed={activeSource === "megaplay"}
-                  onClick={() => selectSource("megaplay")}
-                  className={`flex items-center gap-1.5 font-label-caps text-xs px-3 py-1.5 transition-all active:scale-95 cursor-pointer clip-chip ${
-                    activeSource === "megaplay"
-                      ? 'bg-neon-crimson text-void-black font-bold shadow-[0_0_10px_rgba(255,0,60,0.5)]'
-                      : 'bg-surface-container-low text-on-surface-variant hover:bg-surface-glass hover:text-white'
-                  }`}
-                  title="Backup server (MegaPlay)"
-                >
-                  <Server className="w-3 h-3" /> SRV 2
-                </button>
+            <div className="w-full 2xl:w-auto flex flex-col gap-2 sm:flex-row sm:flex-nowrap sm:items-center sm:justify-between 2xl:justify-start sm:gap-3 sm:bg-surface-container sm:px-3.5 sm:py-2 sm:clip-chip sm:border sm:border-outline-variant/30 sm:shrink-0">
+              {/* Row 1 on mobile: Server + Audio */}
+              <div className="w-full sm:w-auto flex items-center justify-between sm:justify-start gap-2 sm:gap-3">
+                {/* Server Switcher */}
+                <div className="flex items-center gap-1.5" role="group" aria-label="Streaming server">
+                  <button
+                    type="button"
+                    aria-pressed={activeSource === "anipm"}
+                    onClick={() => selectSource("anipm")}
+                    className={`flex items-center gap-1.5 whitespace-nowrap shrink-0 font-label-caps text-xs px-2.5 sm:px-3 py-2 sm:py-1.5 transition-all active:scale-95 cursor-pointer clip-chip ${
+                      activeSource === "anipm"
+                        ? 'bg-neon-crimson text-void-black font-bold shadow-[0_0_10px_rgba(255,0,60,0.5)]'
+                        : 'bg-surface-container sm:bg-surface-container-low text-on-surface-variant hover:bg-surface-glass hover:text-white'
+                    }`}
+                    title="Primary server (ani.pm)"
+                  >
+                    <Server className="w-3 h-3" /> SRV 1
+                  </button>
+                  <button
+                    type="button"
+                    aria-pressed={activeSource === "megaplay"}
+                    onClick={() => selectSource("megaplay")}
+                    className={`flex items-center gap-1.5 whitespace-nowrap shrink-0 font-label-caps text-xs px-2.5 sm:px-3 py-2 sm:py-1.5 transition-all active:scale-95 cursor-pointer clip-chip ${
+                      activeSource === "megaplay"
+                        ? 'bg-neon-crimson text-void-black font-bold shadow-[0_0_10px_rgba(255,0,60,0.5)]'
+                        : 'bg-surface-container sm:bg-surface-container-low text-on-surface-variant hover:bg-surface-glass hover:text-white'
+                    }`}
+                    title="Backup server (MegaPlay)"
+                  >
+                    <Server className="w-3 h-3" /> SRV 2
+                  </button>
+                </div>
+
+                <div className="w-px h-6 bg-outline-variant/50 hidden sm:block"></div>
+
+                {/* Sub / Dub Selector */}
+                <div className="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    aria-pressed={effectiveLanguage === "sub"}
+                    onClick={() => setLanguage("sub")}
+                    className={`flex items-center gap-1.5 whitespace-nowrap shrink-0 font-label-caps text-xs px-2.5 sm:px-3 py-2 sm:py-1.5 transition-all active:scale-95 cursor-pointer clip-chip ${
+                      effectiveLanguage === "sub"
+                        ? 'bg-neon-crimson text-void-black font-bold shadow-[0_0_10px_rgba(255,0,60,0.5)]'
+                        : 'bg-surface-container sm:bg-surface-container-low text-on-surface-variant hover:bg-surface-glass hover:text-white'
+                    }`}
+                  >
+                    <MessageSquare className="w-3 h-3" /> SUB
+                  </button>
+                  <button
+                    type="button"
+                    aria-pressed={effectiveLanguage === "dub"}
+                    onClick={() => {
+                      if (isDubAvailable) {
+                        setLanguage("dub");
+                      }
+                    }}
+                    disabled={!isDubAvailable}
+                    className={`flex items-center gap-1.5 whitespace-nowrap shrink-0 font-label-caps text-xs px-2.5 sm:px-3 py-2 sm:py-1.5 transition-all active:scale-95 clip-chip ${
+                      effectiveLanguage === "dub"
+                        ? 'bg-neon-crimson text-void-black font-bold shadow-[0_0_10px_rgba(255,0,60,0.5)]'
+                        : 'bg-surface-container sm:bg-surface-container-low text-on-surface-variant hover:bg-surface-glass hover:text-white'
+                    } ${!isDubAvailable ? 'opacity-30 cursor-not-allowed pointer-events-none' : 'cursor-pointer'}`}
+                    title={getDubTooltip(isDubAvailable, counts?.is_dub)}
+                  >
+                    <Mic className="w-3 h-3" /> DUB
+                  </button>
+                </div>
               </div>
 
               <div className="w-px h-6 bg-outline-variant/50 hidden sm:block"></div>
 
-              {/* Sub / Dub Selector */}
-              <div className="flex items-center gap-1.5">
-                <button 
+              {/* Row 2 on mobile: Auto Next + My List */}
+              <div className="w-full sm:w-auto grid grid-cols-2 sm:flex sm:items-center gap-2 sm:gap-3">
+                {/* Auto Next */}
+                <button
                   type="button"
-                  aria-pressed={effectiveLanguage === "sub"}
-                  onClick={() => setLanguage("sub")}
-                  className={`flex items-center gap-1.5 font-label-caps text-xs px-3 py-1.5 transition-all active:scale-95 cursor-pointer clip-chip ${
-                    effectiveLanguage === "sub" 
-                      ? 'bg-neon-crimson text-void-black font-bold shadow-[0_0_10px_rgba(255,0,60,0.5)]' 
-                      : 'bg-surface-container-low text-on-surface-variant hover:bg-surface-glass hover:text-white'
+                  aria-pressed={autoNext}
+                  onClick={() => setAutoNext(!autoNext)}
+                  className={`flex items-center justify-center gap-2 whitespace-nowrap shrink-0 font-label-caps text-xs px-3 py-2 sm:py-1.5 border transition-all active:scale-95 cursor-pointer clip-chip ${
+                    autoNext
+                      ? 'border-neon-crimson text-neon-crimson bg-neon-crimson/10 shadow-[0_0_10px_rgba(255,0,60,0.2)]'
+                      : 'border-outline-variant text-on-surface-variant hover:text-white hover:border-white'
                   }`}
                 >
-                  <MessageSquare className="w-3 h-3" /> SUB
+                  <FastForward className="w-3.5 h-3.5 shrink-0" />
+                  <span>AUTO NEXT</span>
                 </button>
-                <button 
-                  type="button"
-                  aria-pressed={effectiveLanguage === "dub"}
-                  onClick={() => {
-                    if (isDubAvailable) {
-                      setLanguage("dub");
-                    }
-                  }}
-                  disabled={!isDubAvailable}
-                  className={`flex items-center gap-1.5 font-label-caps text-xs px-3 py-1.5 transition-all active:scale-95 clip-chip ${
-                    effectiveLanguage === "dub" 
-                      ? 'bg-neon-crimson text-void-black font-bold shadow-[0_0_10px_rgba(255,0,60,0.5)]' 
-                      : 'bg-surface-container-low text-on-surface-variant hover:bg-surface-glass hover:text-white'
-                  } ${!isDubAvailable ? 'opacity-30 cursor-not-allowed pointer-events-none' : 'cursor-pointer'}`}
-                  title={getDubTooltip(isDubAvailable, counts?.is_dub)}
-                >
-                  <Mic className="w-3 h-3" /> DUB
-                </button>
+
+                <div className="w-px h-6 bg-outline-variant/50 hidden sm:block"></div>
+
+                <WatchlistButton
+                  animeId={id}
+                  className="w-full sm:w-auto whitespace-nowrap shrink-0 px-3 py-2 sm:py-1.5 bg-surface-container sm:bg-transparent border border-outline-variant sm:border-none hover:bg-surface-glass text-xs clip-chip cursor-pointer"
+                  showText
+                  labelClassName="sm:hidden"
+                />
               </div>
-
-              <div className="w-px h-6 bg-outline-variant/50 hidden sm:block"></div>
-              
-              {/* Auto Next */}
-              <button 
-                type="button"
-                aria-pressed={autoNext}
-                onClick={() => setAutoNext(!autoNext)}
-                className={`flex items-center gap-2 font-label-caps text-xs px-3 py-1.5 border transition-all active:scale-95 cursor-pointer clip-chip ${
-                  autoNext 
-                    ? 'border-neon-crimson text-neon-crimson bg-neon-crimson/10 shadow-[0_0_10px_rgba(255,0,60,0.2)]' 
-                    : 'border-outline-variant text-on-surface-variant hover:text-white hover:border-white'
-                }`}
-              >
-                <FastForward className="w-3.5 h-3.5 shrink-0" /> 
-                <span>AUTO NEXT</span>
-              </button>
-
-              <div className="w-px h-6 bg-outline-variant/50"></div>
-              
-              <WatchlistButton animeId={id} className="px-3 py-1.5 bg-transparent border-none hover:bg-surface-glass text-xs cursor-pointer" showText={false} />
             </div>
           </div>
 

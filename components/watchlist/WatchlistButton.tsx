@@ -9,6 +9,7 @@ interface WatchlistButtonProps {
   animeId: string | number;
   className?: string;
   showText?: boolean;
+  labelClassName?: string;
   initialInList?: boolean;
 }
 
@@ -16,6 +17,7 @@ export function WatchlistButton({
   animeId,
   className = "px-6 py-4",
   showText = true,
+  labelClassName = "",
   initialInList,
 }: WatchlistButtonProps) {
   const { data: session } = useSession();
@@ -61,7 +63,11 @@ export function WatchlistButton({
       ) : (
         <Plus className="w-5 h-5 group-hover:scale-110 transition-transform" />
       )}
-      {showText && (isError ? "RETRY" : inList ? "IN LIST" : "MY LIST")}
+      {showText && (
+        <span className={labelClassName}>
+          {isError ? "RETRY" : inList ? "IN LIST" : "MY LIST"}
+        </span>
+      )}
     </button>
   );
 }

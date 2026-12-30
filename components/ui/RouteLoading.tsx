@@ -22,9 +22,9 @@ export function RouteLoading({ message, compact = false }: RouteLoadingProps) {
           compact ? "size-24" : "size-28 sm:size-32 lg:size-36"
         }`}
       >
-        <div className="absolute inset-0 animate-spin rounded-full border-2 border-cyber-cyan/20 border-t-cyber-cyan [animation-duration:2.4s]" />
-        <div className="absolute inset-3 animate-[spin_1.7s_linear_infinite_reverse] rounded-full border-2 border-neon-crimson/30 border-b-neon-crimson" />
-        <div className="absolute inset-6 rounded-full bg-neon-crimson/10 shadow-[0_0_30px_rgba(255,0,60,0.28)] animate-pulse" />
+        <div className="absolute inset-0 animate-spin border-2 border-cyber-cyan/20 border-t-cyber-cyan [animation-duration:2.4s]" />
+        <div className="absolute inset-3 animate-[spin_1.7s_linear_infinite_reverse] border-2 border-neon-crimson/30 border-b-neon-crimson" />
+        <div className="absolute inset-6 clip-corner bg-neon-crimson/10 shadow-[0_0_30px_rgba(255,0,60,0.28)] animate-pulse" />
         <WaveLogo
           variant="icon"
           size={compact ? "lg" : "xl"}

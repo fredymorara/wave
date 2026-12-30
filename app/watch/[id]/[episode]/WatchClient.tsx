@@ -126,7 +126,7 @@ function useEpisodeCounts(id: string, malId?: number | null, aniId?: number | nu
         const url = `/api/episodes/${id}${qs ? `?${qs}` : ''}`;
         const res = await fetch(url, { signal: AbortSignal.timeout(8_000) });
         if (res.ok) {
-          const data = await res.json();
+          const data = (await res.json()) as { is_sub?: number | null; is_dub?: number | null };
           if (isMounted) {
             if (data && (typeof data.is_sub === 'number' || typeof data.is_dub === 'number' || data.is_sub !== undefined)) {
               setCountsState({
@@ -757,6 +757,7 @@ export default function WatchClient({ id, episode }: WatchClientProps) {
                   src={anime.bannerImage || anime.coverImage?.extraLarge || ""}
                   alt="Banner"
                   fill
+                  unoptimized
                   sizes="(max-width: 1024px) 100vw, 33vw"
                   decoding="async"
                   className="object-cover opacity-15 md:opacity-20"
@@ -773,6 +774,7 @@ export default function WatchClient({ id, episode }: WatchClientProps) {
                     src={anime.coverImage?.extraLarge || anime.coverImage?.large}
                     alt={titleStr || ""}
                     fill
+                    unoptimized
                     sizes="96px"
                     decoding="async"
                     className="object-cover"
@@ -814,6 +816,7 @@ export default function WatchClient({ id, episode }: WatchClientProps) {
                     src={rec.coverImage?.extraLarge || rec.coverImage?.large || ""} 
                     alt={rec.title?.english || rec.title?.romaji || ""} 
                     fill 
+                    unoptimized
                     sizes="(max-width: 640px) 50vw, (max-width: 1024px) 25vw, 15vw"
                     decoding="async"
                     className="object-cover opacity-85 group-hover:opacity-100 group-hover:scale-105 transition-[transform,opacity] duration-300 ease-out z-0"

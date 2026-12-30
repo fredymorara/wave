@@ -6,7 +6,7 @@ import { isSafeAnime, type AniListAnime } from "@/lib/api/anilist";
 
 export async function POST(req: NextRequest) {
   try {
-    const body = await req.json();
+    const body = (await req.json()) as { animeList?: AniListAnime[]; anime?: AniListAnime };
     const rawList: AniListAnime[] = Array.isArray(body.animeList)
       ? body.animeList
       : body.anime

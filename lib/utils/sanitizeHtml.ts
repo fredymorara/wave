@@ -36,6 +36,9 @@ export function sanitizeAnimeHtml(html?: string | null): string {
         if (!/^https?:\/\//i.test(safeAttributes.href ?? "")) {
           delete safeAttributes.href;
         }
+        if (safeAttributes.target === "_blank") {
+          safeAttributes.rel = "noopener noreferrer";
+        }
         return { tagName, attribs: safeAttributes };
       },
     },

@@ -172,6 +172,7 @@ export default function ScheduleClient() {
                         src={anime.coverImage.large || anime.coverImage.extraLarge} 
                         alt={anime.title.english || anime.title.romaji || ""} 
                         fill 
+                        unoptimized
                         sizes="(max-width: 768px) 80px, 96px"
                         decoding="async"
                         className="object-cover group-hover:scale-105 transition-transform duration-300 ease-out"

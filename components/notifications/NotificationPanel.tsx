@@ -1,3 +1,4 @@
+import { useEffect, useRef } from "react";
 import { MessageSquare, Megaphone, BellOff } from "lucide-react";
 import { useNotifications } from "@/hooks/useNotifications";
 import { useSession } from "@/lib/auth-client";
@@ -12,6 +13,30 @@ export function NotificationPanel({ onClose }: NotificationPanelProps) {
   const { items, unreadCount, markAsRead, markAllAsRead, isLoading } = useNotifications();
   const { data: session } = useSession();
   const router = useRouter();
+  const panelRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        onClose();
+      }
+    };
+
+    const handleMouseDown = (event: MouseEvent) => {
+      const target = event.target as Element | null;
+      if (!target) return;
+      if (panelRef.current?.contains(target)) return;
+      if (target.closest('[aria-label*="notifications"]')) return;
+      onClose();
+    };
+
+    document.addEventListener("keydown", handleKeyDown);
+    document.addEventListener("mousedown", handleMouseDown);
+    return () => {
+      document.removeEventListener("keydown", handleKeyDown);
+      document.removeEventListener("mousedown", handleMouseDown);
+    };
+  }, [onClose]);
 
   const handleItemClick = (id: string, isBroadcast: boolean, linkUrl: string | null) => {
     markAsRead(id, isBroadcast);
@@ -22,14 +47,20 @@ export function NotificationPanel({ onClose }: NotificationPanelProps) {
   };
 
   return (
-    <div className="absolute top-full right-0 mt-4 w-80 sm:w-96 bg-surface-container border border-outline-variant/30 shadow-[0_10px_40px_rgba(0,0,0,0.9)] clip-corner flex flex-col z-50 overflow-hidden">
+    <div
+      ref={panelRef}
+      role="region"
+      aria-label="Notifications"
+      className="fixed inset-x-3 top-16 sm:absolute sm:inset-x-auto sm:top-full sm:right-0 sm:mt-4 sm:w-96 bg-surface-container border border-outline-variant/30 shadow-[0_10px_40px_rgba(0,0,0,0.9)] clip-corner flex flex-col z-50 overflow-hidden"
+    >
       {/* Header */}
       <div className="px-4 py-3 border-b border-outline-variant/20 flex items-center justify-between bg-surface-container/50">
         <h3 className="font-headline-md text-sm text-on-surface uppercase tracking-wider">Notifications</h3>
         {session && unreadCount > 0 && (
           <button 
+            type="button"
             onClick={() => markAllAsRead()}
-            className="text-xs font-label-caps text-neon-crimson hover:text-white transition-colors cursor-pointer"
+            className="text-xs font-label-caps text-neon-crimson hover:text-white transition-colors active:scale-95 cursor-pointer"
           >
             Mark All Read
           </button>
@@ -53,21 +84,22 @@ export function NotificationPanel({ onClose }: NotificationPanelProps) {
           items.map((item) => (
             <button
               key={item.id}
+              type="button"
               onClick={() => handleItemClick(item.id, item.isBroadcast, item.linkUrl)}
-              className={`text-left p-4 flex gap-3 hover:bg-surface-glass transition-colors border-b border-outline-variant/10 last:border-0 relative group ${!item.read ? 'bg-surface-glass/30' : ''}`}
+              className={`text-left p-4 flex gap-3 hover:bg-surface-glass transition-[background-color,transform] duration-150 active:scale-[0.99] border-b border-outline-variant/10 last:border-0 relative group cursor-pointer ${!item.read ? 'bg-surface-glass/30' : ''}`}
             >
-              {/* Unread dot */}
+              {/* Unread indicator */}
               {!item.read && (
                 <div className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-8 bg-neon-crimson shadow-[0_0_8px_#FF003C]" />
               )}
               
               <div className="shrink-0 mt-1">
                 {item.type === "comment_reply" ? (
-                  <div className="w-8 h-8 rounded-full bg-cyber-cyan/10 flex items-center justify-center text-cyber-cyan border border-cyber-cyan/30">
+                  <div className="w-8 h-8 clip-chip bg-cyber-cyan/10 flex items-center justify-center text-cyber-cyan border border-cyber-cyan/30">
                     <MessageSquare className="w-4 h-4" />
                   </div>
                 ) : (
-                  <div className="w-8 h-8 rounded-full bg-neon-crimson/10 flex items-center justify-center text-neon-crimson border border-neon-crimson/30">
+                  <div className="w-8 h-8 clip-chip bg-neon-crimson/10 flex items-center justify-center text-neon-crimson border border-neon-crimson/30">
                     <Megaphone className="w-4 h-4" />
                   </div>
                 )}

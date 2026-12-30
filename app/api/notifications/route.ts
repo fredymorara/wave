@@ -110,7 +110,11 @@ export async function PATCH(req: Request) {
     if (!session) return NextResponse.json({ success: true });
 
     const userId = session.user.id;
-    const body = await req.json().catch(() => ({}));
+    const body = (await req.json().catch(() => ({}))) as {
+      markAllRead?: boolean;
+      notificationIds?: string[];
+      broadcastIds?: string[];
+    };
 
     if (body.markAllRead) {
       // Mark all personal notifications read
@@ -178,7 +182,7 @@ export async function DELETE(req: Request) {
     const session = await auth.api.getSession({ headers: await headers() });
     if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
-    const body = await req.json().catch(() => ({}));
+    const body = (await req.json().catch(() => ({}))) as { id?: unknown };
     if (!body.id) return NextResponse.json({ error: "Missing id" }, { status: 400 });
 
     await db.delete(notifications).where(

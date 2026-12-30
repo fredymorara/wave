@@ -14,7 +14,12 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "Forbidden: Admin access required" }, { status: 403 });
     }
 
-    const { title, message, linkUrl, linkLabel } = await req.json().catch(() => ({}));
+    const { title, message, linkUrl, linkLabel } = (await req.json().catch(() => ({}))) as {
+      title?: unknown;
+      message?: unknown;
+      linkUrl?: unknown;
+      linkLabel?: unknown;
+    };
 
     if (!title || !message) {
       return NextResponse.json({ error: "Missing title or message" }, { status: 400 });

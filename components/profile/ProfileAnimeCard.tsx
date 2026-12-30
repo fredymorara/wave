@@ -35,6 +35,7 @@ export function ProfileAnimeCard({ animeId, dateAdded, anime: prefetchedAnime }:
           src={anime.coverImage?.extraLarge || anime.coverImage?.large || ""} 
           alt={anime.title?.english || anime.title?.romaji || "Anime"} 
           fill 
+          unoptimized
           sizes="(max-width: 768px) 50vw, 33vw"
           decoding="async"
           className="object-cover opacity-85 group-hover:opacity-100 group-hover:scale-105 transition-[transform,opacity] duration-300 ease-out z-0"

@@ -3,15 +3,12 @@
 import Link from "next/link";
 import Image from "next/image";
 import { useRouter, usePathname } from "next/navigation";
-import { Search, Bell, Menu, X } from "lucide-react";
+import { Search, Bell, Menu, X, Loader2, User as UserIcon } from "lucide-react";
 import { useState, useRef, useEffect, useSyncExternalStore } from "react";
 import { useDebounce } from "@/hooks/useDebounce";
 import { useSearchAnime } from "@/hooks/useAnime";
 import { useAuthModal } from "@/store/useAuthModal";
 import { useSession, signOut } from "@/lib/auth-client";
-import { Grid } from 'ldrs/react';
-import { User as UserIcon } from "lucide-react";
-import 'ldrs/react/Grid.css';
 import { NotificationPanel } from "@/components/notifications/NotificationPanel";
 import { useNotifications } from "@/hooks/useNotifications";
 import { WaveLogo } from "@/components/ui/WaveLogo";
@@ -186,7 +183,7 @@ export function Navbar() {
                 onChange={(e) => setQuery(e.target.value)}
                 onFocus={() => setIsFocused(true)}
                 placeholder="Search anime..."
-                className="bg-transparent !outline-none border-none text-on-surface font-label-caps text-label-caps w-full py-2 px-2 placeholder:text-on-surface-variant"
+                className="bg-transparent border-none text-on-surface font-label-caps text-label-caps w-full py-2 px-2 placeholder:text-on-surface-variant"
               />
             </form>
             
@@ -195,7 +192,7 @@ export function Navbar() {
               <div className="absolute top-full mt-2 w-75 right-0 bg-surface-container border border-outline-variant/30 shadow-[0_10px_30px_rgba(0,0,0,0.8)] z-50 flex flex-col clip-corner">
                 {isSearchLoading ? (
                   <div className="flex items-center justify-center py-6 text-cyber-cyan">
-                    <Grid size="35" speed="1" color="#00F0FF" />
+                    <Loader2 className="w-6 h-6 animate-spin" />
                   </div>
                 ) : searchResults && searchResults.length > 0 ? (
                   <>
@@ -212,6 +209,8 @@ export function Navbar() {
                               src={anime.coverImage.large || anime.coverImage.extraLarge} 
                               alt={anime.title.english || anime.title.romaji || "Anime cover"}
                               fill
+                              unoptimized
+                              sizes="40px"
                               className="object-cover"
                             />
                           </div>
@@ -273,7 +272,7 @@ export function Navbar() {
             >
               <Bell className="w-5 h-5" />
               {unreadCount > 0 && (
-                <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-neon-crimson rounded-full shadow-[0_0_8px_#FF003C]" />
+                <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-neon-crimson shadow-[0_0_8px_#FF003C]" />
               )}
             </button>
             {isNotificationPanelOpen && (
@@ -310,7 +309,7 @@ export function Navbar() {
             >
               <Bell className="w-5 h-5" />
               {unreadCount > 0 && (
-                <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-neon-crimson rounded-full shadow-[0_0_8px_#FF003C]" />
+                <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-neon-crimson shadow-[0_0_8px_#FF003C]" />
               )}
             </button>
             {isNotificationPanelOpen && (
@@ -472,7 +471,7 @@ export function Navbar() {
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search anime..."
-              className="bg-transparent !outline-none border-none text-on-surface font-label-caps text-base sm:text-label-caps w-full py-3 px-3 placeholder:text-on-surface-variant"
+              className="bg-transparent border-none text-on-surface font-label-caps text-base sm:text-label-caps w-full py-3 px-3 placeholder:text-on-surface-variant"
               autoFocus
             />
             <button

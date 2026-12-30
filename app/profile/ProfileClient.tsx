@@ -228,7 +228,7 @@ export default function ProfileClient() {
                       return (
                         <div key={item.mal_id} className="bg-surface-container border border-outline-variant/30 clip-corner flex items-center gap-4 p-3 group hover:border-cyber-cyan/50 transition-all">
                           <Link href={`/watch/${item.mal_id}/${item.episode}?lang=${item.language || 'sub'}`} className="relative w-20 h-14 shrink-0 overflow-hidden block">
-                            <Image src={item.image_url} alt={item.title} fill className="object-cover opacity-80 group-hover:opacity-100 transition-opacity" />
+                            <Image src={item.image_url} alt={item.title} fill unoptimized sizes="80px" decoding="async" className="object-cover opacity-80 group-hover:opacity-100 transition-opacity" />
                             <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity bg-black/30">
                               <Play className="w-5 h-5 text-cyber-cyan fill-current" />
                             </div>

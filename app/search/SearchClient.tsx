@@ -4,10 +4,8 @@ import { useRouter, useSearchParams } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
 import { useState, useEffect, useRef, useCallback, useMemo } from "react";
-import { RefreshCw, Search, SearchX, X } from "lucide-react";
+import { Loader2, RefreshCw, Search, SearchX, X } from "lucide-react";
 import { useExploreAnime } from "@/hooks/useAnime";
-import { Grid } from "ldrs/react";
-import "ldrs/react/Grid.css";
 import { CatalogSkeletonGrid } from "@/components/search/CatalogSkeletonGrid";
 import { QuickGenreBar } from "@/components/search/QuickGenreBar";
 import { ActiveFilterHud, CatalogFilters } from "@/components/search/ActiveFilterHud";
@@ -178,7 +176,7 @@ export default function SearchClient() {
             value={searchInput}
             onChange={(e) => setSearchInput(e.target.value)}
             placeholder="Search anime library by title, character, or studio..."
-            className="bg-transparent !outline-none border-none text-on-surface font-label-caps text-base md:text-sm w-full py-2.5 px-3 placeholder:text-on-surface-variant/70"
+            className="bg-transparent border-none text-on-surface font-label-caps text-base md:text-sm w-full py-2.5 px-3 placeholder:text-on-surface-variant/70"
           />
           {searchInput && (
             <button
@@ -336,6 +334,7 @@ export default function SearchClient() {
                   src={anime.coverImage.extraLarge || anime.coverImage.large}
                   alt={anime.title.english || anime.title.romaji || ""}
                   fill
+                  unoptimized
                   loading={index === 0 ? "eager" : "lazy"}
                   decoding="async"
                   sizes="(max-width: 768px) 50vw, (max-width: 1024px) 33vw, (max-width: 1280px) 25vw, 20vw"
@@ -378,7 +377,7 @@ export default function SearchClient() {
               >
                 {isFetchingNextPage ? (
                   <span className="flex items-center gap-2">
-                    <Grid size="20" speed="1" color="currentColor" /> LOADING...
+                    <Loader2 className="w-4 h-4 animate-spin" /> LOADING...
                   </span>
                 ) : (
                   isFetchNextPageError ? "RETRY LOADING MORE" : "LOAD MORE ANIME"

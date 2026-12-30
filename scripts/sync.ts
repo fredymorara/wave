@@ -12,6 +12,14 @@ async function runSyncJob() {
   let syncedCount = 0;
 
   try {
+    type AnikotoItem = {
+      id?: number | string;
+      mal_id?: number | string | null;
+      ani_id?: number | string | null;
+      is_sub?: number | null;
+      is_dub?: number | null;
+    };
+
     const MAX_PAGES = 10;
 
     for (let page = 1; page <= MAX_PAGES; page++) {
@@ -23,21 +31,13 @@ async function runSyncJob() {
         break;
       }
 
-      const data = await response.json();
+      const data = (await response.json()) as { data?: AnikotoItem[] };
       const items = data.data || [];
 
       if (items.length === 0) {
         console.log(`Page ${page} is empty. Stopping sync.`);
         break;
       }
-
-      type AnikotoItem = {
-        id?: number | string;
-        mal_id?: number | string | null;
-        ani_id?: number | string | null;
-        is_sub?: number | null;
-        is_dub?: number | null;
-      };
 
       const isValidId = (id: unknown): boolean => {
         if (id === null || id === undefined) return false;

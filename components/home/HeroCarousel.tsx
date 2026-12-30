@@ -256,6 +256,7 @@ export function HeroCarousel({ animeList, onActiveIndexChange }: HeroCarouselPro
                 src={anime.backdropUrl || anime.bannerImage || anime.coverImage.extraLarge}
                 alt={anime.title.english || anime.title.romaji || "Anime"}
                 fill
+                quality={80}
                 sizes="100vw"
                 decoding="async"
                 priority={index === 0}

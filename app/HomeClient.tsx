@@ -6,12 +6,11 @@ import { Play, CalendarClock, ChevronLeft, ChevronRight } from "lucide-react";
 import { useWatchStore, getAnimeResumeInfo } from "@/store/useWatchStore";
 import { timeAgo } from "@/lib/timeAgo";
 import { useMounted } from "@/hooks/useMounted";
-import { useDeferredLoad } from "@/hooks/useDeferredLoad";
+import { useInViewOnce } from "@/hooks/useDeferredLoad";
 import { HeroCarousel } from "@/components/home/HeroCarousel";
 import { useMemo, useRef } from "react";
 import { useRecentEpisodes, useSchedule, useTopThisWeek, useTrendingAnime } from "@/hooks/useAnime";
 import { dedupeHeroAnime, type AniListAnime } from "@/lib/api/anilist";
-import { sanitizeAnimeHtml } from "@/lib/utils/sanitizeHtml";
 
 interface HomeClientProps {
   initialHeroAnime?: AniListAnime[];
@@ -24,9 +23,9 @@ export default function HomeClient({ initialHeroAnime = [] }: HomeClientProps) {
     refetch: refetchHero,
   } = useTrendingAnime(10, 1, initialHeroAnime);
   const { data: trendingAnime = [], isPending: isTrendingPending } = useTrendingAnime(15, 2);
-  const loadSchedule = useDeferredLoad(900);
-  const loadTopThisWeek = useDeferredLoad(1200);
-  const loadRecentEpisodes = useDeferredLoad(1500);
+  const { ref: scheduleSectionRef, isVisible: loadSchedule } = useInViewOnce<HTMLElement>("400px 0px", 1800);
+  const { ref: topSectionRef, isVisible: loadTopThisWeek } = useInViewOnce<HTMLElement>("400px 0px", 2400);
+  const { ref: recentSectionRef, isVisible: loadRecentEpisodes } = useInViewOnce<HTMLElement>("400px 0px", 3000);
   const { data: recentEpisodes = [], isPending: isRecentPending } = useRecentEpisodes(20, loadRecentEpisodes);
   const { data: topThisWeek = [], isPending: isTopPending } = useTopThisWeek(9, loadTopThisWeek);
   const { data: scheduleAnime = [], isPending: isSchedulePending } = useSchedule(15, loadSchedule);
@@ -57,6 +56,7 @@ export default function HomeClient({ initialHeroAnime = [] }: HomeClientProps) {
         src={anime.coverImage.extraLarge}
         alt={anime.title.english || anime.title.romaji || ""}
         fill
+        unoptimized
         sizes="(max-width: 768px) 50vw, (max-width: 1024px) 33vw, 20vw"
         decoding="async"
         className="absolute inset-0 object-cover opacity-85 group-hover:opacity-100 group-hover:scale-[1.03] transition-[transform,opacity] duration-300 ease-out z-0"
@@ -142,6 +142,7 @@ export default function HomeClient({ initialHeroAnime = [] }: HomeClientProps) {
                       src={item.image_url} 
                       alt={item.title} 
                       fill 
+                      unoptimized
                       sizes="(max-width: 640px) 78vw, (max-width: 768px) 46vw, (max-width: 1280px) 25vw, 20vw"
                       decoding="async"
                       loading={idx === 0 ? "eager" : "lazy"}
@@ -233,6 +234,7 @@ export default function HomeClient({ initialHeroAnime = [] }: HomeClientProps) {
                   src={anime.coverImage.extraLarge} 
                   alt={anime.title.english || anime.title.romaji || ""} 
                   fill 
+                  unoptimized
                   sizes="(max-width: 768px) 200px, 250px"
                   decoding="async"
                   loading={idx === 0 ? "eager" : "lazy"}
@@ -266,7 +268,7 @@ export default function HomeClient({ initialHeroAnime = [] }: HomeClientProps) {
 
         {/* Schedule Section */}
         {(!loadSchedule || isSchedulePending || (scheduleAnime && scheduleAnime.length > 0)) && (
-          <section className="px-margin-mobile md:px-margin-desktop border-b border-outline-variant/10 pb-12 relative group/section [content-visibility:auto] [contain-intrinsic-size:auto_220px]">
+          <section ref={scheduleSectionRef} className="px-margin-mobile md:px-margin-desktop border-b border-outline-variant/10 pb-12 relative group/section [content-visibility:auto] [contain-intrinsic-size:auto_220px]">
             <div className="flex justify-between items-end mb-stack-lg gap-4">
               <h2 className="font-headline-xl text-headline-xl text-on-surface uppercase border-l-4 border-data-purple pl-3 flex items-center gap-3">
                 <CalendarClock className="text-data-purple w-6 h-6" /> Airing Now
@@ -310,7 +312,7 @@ export default function HomeClient({ initialHeroAnime = [] }: HomeClientProps) {
                 : scheduleAnime.map((anime, idx) => (
                 <Link key={`schedule-${anime.idMal || anime.id}-${idx}`} href={`/anime/${anime.idMal || anime.id}`} className="relative shrink-0 w-70 h-24 bg-surface-container-low border border-outline-variant/30 flex items-center p-3 gap-4 group hover:border-data-purple hover:bg-surface-container transition-[transform,border-color,background-color] duration-200 active:scale-[0.98] snap-start clip-corner">
                   <div className="relative w-16 h-full shrink-0 overflow-hidden">
-                    <Image src={anime.coverImage.large} alt={anime.title.english || anime.title.romaji || ""} fill sizes="64px" decoding="async" className="object-cover group-hover:scale-105 transition-transform duration-300 ease-out" />
+                    <Image src={anime.coverImage.large} alt={anime.title.english || anime.title.romaji || ""} fill unoptimized sizes="64px" decoding="async" className="object-cover group-hover:scale-105 transition-transform duration-300 ease-out" />
                   </div>
                   <div className="flex-1 overflow-hidden">
                     <h3 className="font-headline-lg text-[16px] text-white leading-tight truncate group-hover:text-cyber-cyan transition-colors">
@@ -328,7 +330,7 @@ export default function HomeClient({ initialHeroAnime = [] }: HomeClientProps) {
 
         {/* Top Anime This Week (Expanded Bento Style) */}
         {(!loadTopThisWeek || isTopPending || (topThisWeek && topThisWeek.length > 0)) && (
-          <section className="px-margin-mobile md:px-margin-desktop py-10 border-y border-outline-variant/15 [content-visibility:auto] [contain-intrinsic-size:auto_520px]">
+          <section ref={topSectionRef} className="px-margin-mobile md:px-margin-desktop py-10 border-y border-outline-variant/15 [content-visibility:auto] [contain-intrinsic-size:auto_520px]">
             <h2 className="font-headline-xl text-headline-xl text-on-surface uppercase border-l-4 border-cyber-cyan pl-3 mb-stack-lg">
               Top Anime This Week
             </h2>
@@ -347,6 +349,7 @@ export default function HomeClient({ initialHeroAnime = [] }: HomeClientProps) {
                     src={topThisWeek[0].bannerImage || topThisWeek[0].coverImage.extraLarge} 
                     alt={topThisWeek[0].title.english || topThisWeek[0].title.romaji || ""} 
                     fill 
+                    unoptimized
                     sizes="(max-width: 768px) 100vw, 50vw"
                     decoding="async"
                     className="absolute inset-0 object-cover opacity-75 group-hover:opacity-100 group-hover:scale-105 transition-[transform,opacity] duration-500 ease-out z-0"
@@ -359,10 +362,13 @@ export default function HomeClient({ initialHeroAnime = [] }: HomeClientProps) {
                         {topThisWeek[0].title.english || topThisWeek[0].title.romaji}
                       </h3>
                       {topThisWeek[0].description && (
-                        <p 
-                          className="font-body-md text-on-surface-variant mt-2 line-clamp-2"
-                          dangerouslySetInnerHTML={{ __html: sanitizeAnimeHtml(topThisWeek[0].description) }}
-                        />
+                        <p className="font-body-md text-on-surface-variant mt-2 line-clamp-2">
+                          {topThisWeek[0].description
+                            .replace(/<[^>]*>/g, " ")
+                            .replace(/\s+/g, " ")
+                            .replace(/(\(|<i>)?Source:.*$/i, "")
+                            .trim()}
+                        </p>
                       )}
                     </div>
                     <span aria-hidden="true" className="bg-void-black/80 p-4 border border-outline-variant clip-corner text-white group-hover:text-neon-crimson group-hover:border-neon-crimson group-hover:scale-110 transition-[transform,border-color,color] duration-200 shrink-0">
@@ -378,6 +384,7 @@ export default function HomeClient({ initialHeroAnime = [] }: HomeClientProps) {
                       src={anime.coverImage.extraLarge} 
                       alt={anime.title.english || anime.title.romaji || ""} 
                       fill 
+                      unoptimized
                       sizes="(max-width: 768px) 100vw, (max-width: 1024px) 33vw, 25vw"
                       decoding="async"
                       className="absolute inset-0 object-cover opacity-70 group-hover:opacity-95 group-hover:scale-105 transition-[transform,opacity] duration-300 ease-out z-0"
@@ -401,7 +408,7 @@ export default function HomeClient({ initialHeroAnime = [] }: HomeClientProps) {
 
         {/* Recent Releases (Normal Grid) */}
         {(!loadRecentEpisodes || isRecentPending || (recentEpisodes && recentEpisodes.length > 0)) && (
-          <section className="px-margin-mobile md:px-margin-desktop py-4 [content-visibility:auto] [contain-intrinsic-size:auto_760px]">
+          <section ref={recentSectionRef} className="px-margin-mobile md:px-margin-desktop py-4 [content-visibility:auto] [contain-intrinsic-size:auto_760px]">
             <div className="flex justify-between items-end mb-stack-lg">
               <h2 className="font-headline-xl text-headline-xl text-on-surface uppercase border-l-4 border-cyber-cyan pl-3">
                 Recent Releases

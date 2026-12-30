@@ -57,7 +57,7 @@ async function runFullSync() {
       }
 
       retries = 0;
-      const data = await response.json();
+      const data = (await response.json()) as { data?: AnikotoItem[] };
       const items = data.data || [];
 
       if (items.length === 0) {

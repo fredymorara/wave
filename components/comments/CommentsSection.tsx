@@ -31,7 +31,7 @@ export function CommentsSection({ animeId, episodeNumber }: CommentsSectionProps
 
   useEffect(() => {
     fetch(`/api/comments?animeId=${animeId}&episodeNumber=${episodeNumber}`)
-      .then(res => res.json())
+      .then(res => res.json() as Promise<{ comments?: Comment[] }>)
       .then(data => {
         if (data.comments) setComments(data.comments);
       })
@@ -49,12 +49,12 @@ export function CommentsSection({ animeId, episodeNumber }: CommentsSectionProps
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ animeId, episodeNumber, content: newComment, parentId: replyingTo })
       });
-      const data = await res.json();
+      const data = (await res.json()) as { comment?: Comment };
       if (data.comment) {
         // optimistically update
-        const newCommentObj = {
+        const newCommentObj: Comment = {
           ...data.comment,
-          user: { id: session.user.id, name: session.user.name, image: session.user.image }
+          user: { id: session.user.id, name: session.user.name, image: session.user.image ?? undefined }
         };
         setComments([newCommentObj, ...comments]);
         setNewComment("");

@@ -353,14 +353,17 @@ async function fetchAniList<T>(query: string, variables: Record<string, string |
     throw new Error(`Failed to fetch AniList data (status: ${response.status})`);
   }
 
-  const json = await response.json();
+  const json = (await response.json()) as {
+    data?: T;
+    errors?: { status?: number; message?: string }[];
+  };
   if (json.errors && json.errors.length > 0) {
-    if (json.errors.some((e: { status?: number; message?: string }) => e.status === 403 || e.message?.includes("disabled"))) {
+    if (json.errors.some((e) => e.status === 403 || e.message?.includes("disabled"))) {
       tripAniListCircuit("AniList API disabled upstream");
     }
     throw new Error(json.errors[0].message);
   }
-  return json.data;
+  return json.data as T;
 }
 
 async function fetchDbFallback<T>(params: Record<string, string | number>): Promise<T | null> {

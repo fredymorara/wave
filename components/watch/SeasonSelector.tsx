@@ -335,6 +335,7 @@ export function SeasonSelector({
                       src={coverUrl}
                       alt=""
                       fill
+                      unoptimized
                       sizes="235px"
                       className="object-cover opacity-20"
                     />

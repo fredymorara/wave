@@ -6,7 +6,7 @@ import { headers } from "next/headers";
 
 export async function POST(req: Request) {
   try {
-    const body = await req.json().catch(() => null);
+    const body = (await req.json().catch(() => null)) as { path?: unknown; animeId?: unknown } | null;
     if (!body || !body.path) {
       return NextResponse.json({ error: "Missing path" }, { status: 400 });
     }

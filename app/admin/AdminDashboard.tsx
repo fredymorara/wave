@@ -139,7 +139,7 @@ export default function AdminDashboard() {
         body: JSON.stringify(payload),
       });
       if (!res.ok) {
-        const error = await res.json();
+        const error = (await res.json()) as { error?: string };
         throw new Error(error.error || "Failed to send broadcast");
       }
       return res.json();
@@ -451,7 +451,7 @@ export default function AdminDashboard() {
                       metricMode === "views" ? "bg-cyber-cyan text-void-black font-bold" : "text-cyber-cyan hover:bg-cyber-cyan/10"
                     }`}
                   >
-                    <span className="w-1.5 h-1.5 rounded-full bg-cyber-cyan inline-block" />
+                    <span className="w-1.5 h-1.5 bg-cyber-cyan inline-block" />
                     Views
                   </button>
                   <button
@@ -461,7 +461,7 @@ export default function AdminDashboard() {
                       metricMode === "visitors" ? "bg-data-purple text-void-black font-bold" : "text-data-purple hover:bg-data-purple/10"
                     }`}
                   >
-                    <span className="w-1.5 h-1.5 rounded-full bg-data-purple inline-block" />
+                    <span className="w-1.5 h-1.5 bg-data-purple inline-block" />
                     Visitors
                   </button>
                 </div>

@@ -191,7 +191,7 @@ export default function AnimeClient({ id }: AnimeClientProps) {
         const url = `/api/episodes/${id}${queryParams.toString() ? `?${queryParams.toString()}` : ''}`;
         const res = await fetch(url, { signal: controller.signal });
         if (res.ok) {
-          const data = await res.json();
+          const data = (await res.json()) as { is_sub?: number | null; is_dub?: number | null };
           if (data && (typeof data.is_sub === 'number' || typeof data.is_dub === 'number' || data.is_sub !== undefined)) {
             setCounts({ is_sub: data.is_sub ?? null, is_dub: data.is_dub ?? null });
           }
@@ -289,6 +289,7 @@ export default function AnimeClient({ id }: AnimeClientProps) {
               src={artwork.backdropUrl || anime.bannerImage || anime.coverImage.extraLarge}
               alt=""
               fill
+              unoptimized
               sizes="100vw"
               decoding="async"
               className="object-cover object-center"
@@ -315,6 +316,7 @@ export default function AnimeClient({ id }: AnimeClientProps) {
                   src={anime.coverImage.extraLarge || anime.coverImage.large}
                   alt={anime.title.english || anime.title.romaji || ""}
                   fill
+                  unoptimized
                   sizes="(max-width: 768px) 128px, 192px"
                   className="object-cover"
                   priority
@@ -488,6 +490,7 @@ export default function AnimeClient({ id }: AnimeClientProps) {
                         src={rel.coverImage?.large || rel.coverImage?.extraLarge || ""}
                         alt={rel.title?.english || rel.title?.romaji || ""}
                         fill
+                        unoptimized
                         sizes="64px"
                         decoding="async"
                         className="object-cover opacity-80 group-hover:opacity-100 group-hover:scale-105 transition-[transform,opacity] duration-300 ease-out"
@@ -634,6 +637,7 @@ export default function AnimeClient({ id }: AnimeClientProps) {
                   src={rec.coverImage?.extraLarge || ""}
                   alt={rec.title?.english || rec.title?.romaji || ""}
                   fill
+                  unoptimized
                   sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 20vw"
                   decoding="async"
                   className="object-cover opacity-85 group-hover:opacity-100 group-hover:scale-105 transition-[transform,opacity] duration-300 ease-out z-0"

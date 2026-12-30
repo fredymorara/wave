@@ -23,7 +23,7 @@ export function useNotifications() {
     queryFn: async () => {
       const res = await fetch("/api/notifications");
       if (!res.ok) throw new Error("Failed to fetch notifications");
-      return res.json();
+      return (await res.json()) as { items?: NotificationItem[]; unreadCount?: number };
     },
     refetchInterval: session?.user ? 900000 : false, // Poll every 15m ONLY if logged in, NEVER for guests
     refetchIntervalInBackground: false, 

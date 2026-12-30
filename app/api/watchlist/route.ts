@@ -22,7 +22,7 @@ export async function POST(req: Request) {
     const session = await auth.api.getSession({ headers: await headers() });
     if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
-    const { animeId } = await req.json();
+    const { animeId } = (await req.json()) as { animeId?: unknown };
     if (!animeId) return NextResponse.json({ error: "Missing animeId" }, { status: 400 });
 
     // Check if exists

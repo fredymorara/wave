@@ -27,7 +27,15 @@ export async function POST(req: Request) {
     const session = await auth.api.getSession({ headers: await headers() });
     if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
-    const body = await req.json();
+    const body = (await req.json()) as {
+      animeId?: unknown;
+      episodeNumber?: unknown;
+      progressSeconds?: unknown;
+      durationSeconds?: unknown;
+      title?: string | null;
+      imageUrl?: string | null;
+      language?: string | null;
+    };
     const { animeId, episodeNumber, progressSeconds, durationSeconds, title, imageUrl, language } = body;
 
     if (!animeId || episodeNumber == null) {

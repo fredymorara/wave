@@ -23,9 +23,9 @@ export function useWatchlist() {
       if (!userId) return [];
       const res = await fetch("/api/watchlist");
       if (!res.ok) throw new Error("Failed to load watchlist");
-      const data = await res.json();
+      const data = (await res.json()) as { items?: WatchlistItem[] };
       if (!Array.isArray(data.items)) throw new Error("Invalid watchlist response");
-      return data.items as WatchlistItem[];
+      return data.items;
     },
     enabled: !!userId,
     staleTime: 5 * 60 * 1000, // 5 minutes fresh

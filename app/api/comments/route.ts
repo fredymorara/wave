@@ -49,7 +49,12 @@ export async function POST(req: Request) {
     const session = await auth.api.getSession({ headers: await headers() });
     if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
-    const { animeId, episodeNumber, content, parentId } = await req.json();
+    const { animeId, episodeNumber, content, parentId } = (await req.json()) as {
+      animeId?: unknown;
+      episodeNumber?: unknown;
+      content?: unknown;
+      parentId?: unknown;
+    };
 
     if (!animeId || !episodeNumber || !content) {
       return NextResponse.json({ error: "Missing fields" }, { status: 400 });

@@ -84,7 +84,7 @@ export function useProgressSync() {
       const res = await fetch("/api/progress", { cache: "no-store" });
       if (!res.ok) return false;
 
-      const data = await res.json();
+      const data = (await res.json()) as { items?: ServerWatchItem[] };
       const items: ServerWatchItem[] = data.items || [];
       mergeFromServer(items);
       return true;

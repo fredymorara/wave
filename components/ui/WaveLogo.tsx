@@ -10,6 +10,11 @@ interface WaveLogoProps {
 }
 
 function WaveLogoIcon({ className = "w-9 h-9" }: { className?: string }) {
+  const uid = React.useId().replace(/:/g, "");
+  const crimsonId = `${uid}-crimson`;
+  const cyanId = `${uid}-cyan`;
+  const coreId = `${uid}-core`;
+
   return (
     <svg
       viewBox="0 0 100 100"
@@ -20,31 +25,25 @@ function WaveLogoIcon({ className = "w-9 h-9" }: { className?: string }) {
     >
       <defs>
         {/* Neon Crimson Gradient */}
-        <linearGradient id="wave-crimson-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+        <linearGradient id={crimsonId} x1="0%" y1="0%" x2="100%" y2="100%">
           <stop offset="0%" stopColor="#FF3366" />
           <stop offset="60%" stopColor="#FF003C" />
           <stop offset="100%" stopColor="#A80028" />
         </linearGradient>
 
         {/* Cyber Cyan Gradient */}
-        <linearGradient id="wave-cyan-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+        <linearGradient id={cyanId} x1="0%" y1="0%" x2="100%" y2="100%">
           <stop offset="0%" stopColor="#00F0FF" />
           <stop offset="70%" stopColor="#00B8D4" />
           <stop offset="100%" stopColor="#007799" />
         </linearGradient>
 
         {/* Core Electric Energy Glow */}
-        <linearGradient id="wave-core-grad" x1="50%" y1="0%" x2="50%" y2="100%">
+        <linearGradient id={coreId} x1="50%" y1="0%" x2="50%" y2="100%">
           <stop offset="0%" stopColor="#00F0FF" />
           <stop offset="40%" stopColor="#BD00FF" />
           <stop offset="100%" stopColor="#FF003C" />
         </linearGradient>
-
-        {/* Neon Glow Filters */}
-        <filter id="wave-glow" x="-20%" y="-20%" width="140%" height="140%">
-          <feGaussianBlur stdDeviation="3" result="blur" />
-          <feComposite in="SourceGraphic" in2="blur" operator="over" />
-        </filter>
       </defs>
 
       {/* Background Cyber Octagon Shield Contour */}
@@ -61,9 +60,8 @@ function WaveLogoIcon({ className = "w-9 h-9" }: { className?: string }) {
       {/* Background Kinetic Wave Surge (Back crest) */}
       <path
         d="M 30 42 L 50 16 L 68 30 L 60 34 L 50 24 L 38 38 Z"
-        fill="url(#wave-cyan-grad)"
-        opacity="0.85"
-        filter="url(#wave-glow)"
+        fill={`url(#${cyanId})`}
+        opacity="0.9"
       />
 
       {/* Tidal Crest Secondary Arch */}
@@ -86,8 +84,7 @@ function WaveLogoIcon({ className = "w-9 h-9" }: { className?: string }) {
       {/* Left Outer Wing (Akira Neon Crimson Facet) */}
       <polygon
         points="10,22 24,22 40,82 26,82"
-        fill="url(#wave-crimson-grad)"
-        filter="url(#wave-glow)"
+        fill={`url(#${crimsonId})`}
       />
       {/* Left Wing Inner Chamfer Bevel */}
       <polygon
@@ -99,8 +96,7 @@ function WaveLogoIcon({ className = "w-9 h-9" }: { className?: string }) {
       {/* Right Outer Wing (Cyber Cyan Kinetic Facet) */}
       <polygon
         points="90,22 76,22 60,82 74,82"
-        fill="url(#wave-cyan-grad)"
-        filter="url(#wave-glow)"
+        fill={`url(#${cyanId})`}
       />
       {/* Right Wing Inner Chamfer Bevel */}
       <polygon
@@ -112,8 +108,7 @@ function WaveLogoIcon({ className = "w-9 h-9" }: { className?: string }) {
       {/* Center Dynamic Blade / Wave Spire (Interlocking Convergence) */}
       <polygon
         points="50,28 62,78 52,78 50,66 48,78 38,78"
-        fill="url(#wave-core-grad)"
-        filter="url(#wave-glow)"
+        fill={`url(#${coreId})`}
       />
       {/* Core Apex Light Strike */}
       <polygon
@@ -185,10 +180,8 @@ export function WaveLogo({
 
   return (
     <div className={`inline-flex items-center gap-2.5 md:gap-3 group select-none ${className}`}>
-      {/* Glowing Cyber Icon Emblem */}
+      {/* Cyber Icon Emblem */}
       <div className="relative flex items-center justify-center">
-        {/* Ambient Neon Backlight Halo */}
-        <div className="absolute -inset-1 bg-linear-to-r from-neon-crimson/20 to-cyber-cyan/20 blur-sm opacity-40 group-hover:opacity-70 transition-opacity duration-300" />
         <WaveLogoIcon className={iconSizes[size]} />
       </div>
 

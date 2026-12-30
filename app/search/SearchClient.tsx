@@ -330,15 +330,16 @@ export default function SearchClient() {
               <Link
                 key={anime.idMal}
                 href={`/anime/${anime.idMal}`}
-                className="relative aspect-3/4 bg-surface-container overflow-hidden group border border-outline-variant/30 hover:border-neon-crimson hover:shadow-[0_0_15px_rgba(255,0,60,0.25)] transition-all block clip-corner"
+                className="relative aspect-3/4 bg-surface-container overflow-hidden group border border-outline-variant/30 hover:border-neon-crimson hover:shadow-[0_0_15px_rgba(255,0,60,0.25)] transition-[transform,border-color] duration-200 active:scale-[0.98] block clip-corner [content-visibility:auto] [contain-intrinsic-size:auto_320px]"
               >
                 <Image
                   src={anime.coverImage.extraLarge || anime.coverImage.large}
                   alt={anime.title.english || anime.title.romaji || ""}
                   fill
                   loading={index === 0 ? "eager" : "lazy"}
+                  decoding="async"
                   sizes="(max-width: 768px) 50vw, (max-width: 1024px) 33vw, (max-width: 1280px) 25vw, 20vw"
-                  className="object-cover opacity-85 group-hover:opacity-100 group-hover:scale-105 transition-all duration-300 z-0"
+                  className="object-cover opacity-85 group-hover:opacity-100 group-hover:scale-105 transition-[transform,opacity] duration-300 ease-out z-0"
                 />
                 <div className="absolute inset-0 bg-linear-to-t from-void-black via-void-black/20 to-transparent z-0" />
 

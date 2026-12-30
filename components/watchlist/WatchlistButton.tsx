@@ -50,7 +50,7 @@ export function WatchlistButton({
       disabled={isToggling}
       aria-label={isError ? "Retry loading watchlist" : inList ? "Remove from watchlist" : "Add to watchlist"}
       title={isError ? "Watchlist failed to load. Activate to retry." : undefined}
-      className={`flex items-center justify-center gap-2 bg-surface-container border border-outline-variant transition-all duration-300 group clip-corner font-label-caps font-bold active:scale-95 cursor-pointer ${
+      className={`flex items-center justify-center gap-2 bg-surface-container border border-outline-variant transition-[transform,border-color,background-color,color] duration-200 group clip-corner font-label-caps font-bold active:scale-95 cursor-pointer ${
         inList
           ? "text-cyber-cyan border-cyber-cyan hover:bg-cyber-cyan/10"
           : "text-white hover:border-cyber-cyan hover:text-cyber-cyan"

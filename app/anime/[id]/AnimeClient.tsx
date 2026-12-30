@@ -112,45 +112,61 @@ export default function AnimeClient({ id }: AnimeClientProps) {
   const [language, setLanguage] = useState<"sub" | "dub">("sub");
   const [counts, setCounts] = useState<{ is_sub: number | null, is_dub: number | null } | null>(null);
   const mounted = useMounted();
-  const bannerRef = useRef<HTMLDivElement>(null);
+  const parallaxLayerRef = useRef<HTMLDivElement>(null);
+  const hasAnime = Boolean(anime);
 
-  // 60/120fps Velvet LERP scroll parallax on GPU via CSS variables (Zero React Re-renders)
+  // Delta-time normalized 60/120fps+ GPU scroll parallax (direct leaf mutation, zero React re-renders)
   useEffect(() => {
-    if (typeof window === "undefined") return;
+    if (typeof window === "undefined" || !hasAnime) return;
     const mediaQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
     if (mediaQuery.matches) return;
 
-    let targetY = 0;
-    let currentY = 0;
-    let animationFrameId: number;
+    const MAX_SCROLL = 900;
+    const getRatio = () => (window.innerWidth < 768 ? 0.18 : 0.28);
+
+    const applyTransform = (y: number) => {
+      const el = parallaxLayerRef.current;
+      if (!el) return;
+      const parallaxY = y * getRatio();
+      const opacity = Math.max(0.88 - y / 1800, 0.45);
+      el.style.transform = `translate3d(0, ${parallaxY.toFixed(1)}px, 0) scale(1.06)`;
+      el.style.opacity = opacity.toFixed(3);
+    };
+
+    let targetY = Math.min(window.scrollY, MAX_SCROLL);
+    let currentY = targetY;
+    let animationFrameId = 0;
+    let lastTime = 0;
     let isRunning = false;
 
-    const render = () => {
-      currentY += (targetY - currentY) * 0.12;
+    applyTransform(currentY);
 
-      if (bannerRef.current) {
-        const parallaxY = currentY * 0.35;
-        const opacity = Math.max(0.85 - currentY / 1400, 0.35);
+    const render = (now: number) => {
+      const dt = lastTime ? Math.min((now - lastTime) / 16.667, 3) : 1;
+      lastTime = now;
+      const factor = 1 - Math.pow(1 - 0.16, dt);
+      currentY += (targetY - currentY) * factor;
 
-        bannerRef.current.style.setProperty("--banner-y", `${parallaxY.toFixed(2)}px`);
-        bannerRef.current.style.setProperty("--banner-opacity", `${opacity.toFixed(3)}`);
-      }
-
-      if (Math.abs(targetY - currentY) > 0.05) {
-        animationFrameId = requestAnimationFrame(render);
-      } else {
+      if (Math.abs(targetY - currentY) < 0.25) {
+        currentY = targetY;
+        applyTransform(currentY);
         isRunning = false;
+        lastTime = 0;
+        return;
       }
+
+      applyTransform(currentY);
+      animationFrameId = requestAnimationFrame(render);
     };
 
     const handleScroll = () => {
-      const y = window.scrollY;
-      if (y < 900) {
-        targetY = y;
-        if (!isRunning) {
-          isRunning = true;
-          animationFrameId = requestAnimationFrame(render);
-        }
+      const nextTarget = Math.min(Math.max(window.scrollY, 0), MAX_SCROLL);
+      if (nextTarget === targetY) return;
+      targetY = nextTarget;
+      if (!isRunning) {
+        isRunning = true;
+        lastTime = 0;
+        animationFrameId = requestAnimationFrame(render);
       }
     };
 
@@ -159,7 +175,7 @@ export default function AnimeClient({ id }: AnimeClientProps) {
       window.removeEventListener("scroll", handleScroll);
       cancelAnimationFrame(animationFrameId);
     };
-  }, []);
+  }, [hasAnime]);
 
   const watchHistoryItem = useWatchStore((state) => state.history[String(id)]);
 
@@ -246,43 +262,39 @@ export default function AnimeClient({ id }: AnimeClientProps) {
 
   return (
     <div className="relative min-h-screen overflow-x-clip bg-void-black">
-      {/* Ambient Backdrop Layer (flicmovies.me style) */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 h-[135svh] overflow-hidden ambient-mask z-0 [contain:layout_style_paint]"
-      >
-        <Image
-          src={artwork.backdropUrl || anime.bannerImage || anime.coverImage.extraLarge}
-          alt=""
-          fill
-          sizes="100vw"
-          className="object-cover object-top scale-125 blur-2xl md:blur-3xl saturate-150 opacity-45 md:opacity-50 transform-gpu"
-        />
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,rgba(255,0,60,0.12),transparent_62%)]" />
-        <div className="absolute inset-0 bg-linear-to-b from-void-black/10 via-void-black/45 to-void-black" />
-      </div>
-
-      <div ref={bannerRef} className="relative z-10 w-full min-h-[480px] md:min-h-[560px] lg:min-h-[640px] flex items-end">
-        <div className="absolute inset-0 z-0 pointer-events-none hero-backdrop-mask">
+      <div className="relative z-10 w-full min-h-[480px] md:min-h-[560px] lg:min-h-[640px] flex items-end">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 top-0 -bottom-36 sm:-bottom-44 md:-bottom-56 z-0 overflow-hidden [contain:layout_style_paint]"
+        >
           <div
-            className="absolute inset-0 will-change-transform scale-105"
+            ref={parallaxLayerRef}
+            className="absolute inset-0 will-change-transform"
             style={{
-              transform: "translate3d(0, var(--banner-y, 0px), 0)",
-              opacity: "var(--banner-opacity, 0.85)",
+              transform: "translate3d(0, 0px, 0) scale(1.06)",
+              opacity: 0.88,
             }}
           >
             <Image
               src={artwork.backdropUrl || anime.bannerImage || anime.coverImage.extraLarge}
-              alt={anime.title.english || anime.title.romaji || ""}
+              alt=""
               fill
               sizes="100vw"
-              className="object-cover object-center opacity-85 md:opacity-80"
+              decoding="async"
+              className="object-cover object-center"
               priority
             />
           </div>
-          <div className="absolute inset-0 bg-linear-to-r from-void-black/85 via-void-black/35 to-transparent" />
-          <div className="md:hidden absolute inset-0 bg-linear-to-t from-void-black/70 via-void-black/25 to-transparent" />
-          <div className="absolute inset-x-0 top-0 h-32 bg-linear-to-b from-black/65 via-black/25 to-transparent" />
+          <div className="absolute inset-0 bg-linear-to-r from-void-black/88 via-void-black/38 to-transparent" />
+          <div className="md:hidden absolute inset-0 bg-linear-to-t from-void-black/80 via-void-black/25 to-transparent" />
+          <div className="absolute inset-x-0 top-0 h-32 bg-linear-to-b from-void-black/65 via-void-black/20 to-transparent" />
+          <div
+            className="absolute inset-0"
+            style={{
+              background:
+                "linear-gradient(to bottom, rgba(2,2,4,0) 0%, rgba(2,2,4,0) 34%, rgba(2,2,4,0.26) 52%, rgba(2,2,4,0.62) 68%, rgba(2,2,4,0.88) 84%, #020204 100%)",
+            }}
+          />
         </div>
 
         <div className="relative z-20 w-full px-margin-mobile md:px-margin-desktop pt-24 md:pt-32 lg:pt-36 pb-10 md:pb-12">
@@ -355,9 +367,9 @@ export default function AnimeClient({ id }: AnimeClientProps) {
               <div className="flex flex-wrap items-center gap-3 sm:gap-4 mt-4 sm:mt-6">
                 <Link
                   href={`/watch/${id}/${targetEpisode}?lang=${finalResumeLang}`}
-                  className="flex items-center justify-center gap-2 bg-neon-crimson text-void-black font-label-caps font-bold px-6 sm:px-8 py-3.5 sm:py-4 clip-corner hover:bg-white hover:drop-shadow-[0_0_15px_rgba(255,0,60,0.6)] transition-all duration-300 sm:scale-105 active:scale-95 group"
+                  className="flex items-center justify-center gap-2 bg-neon-crimson text-void-black font-label-caps font-bold px-6 sm:px-8 py-3.5 sm:py-4 clip-corner hover:bg-white transition-[transform,background-color,color] duration-200 sm:scale-105 active:scale-95 group"
                 >
-                  <Play className="w-5 h-5 fill-void-black group-hover:scale-110 transition-transform" />
+                  <Play className="w-5 h-5 fill-void-black group-hover:scale-110 transition-transform duration-200" />
                   {resumeInfo?.hasProgress
                     ? (resumeInfo.isCompleted
                         ? (anime.status === "FINISHED"
@@ -371,7 +383,7 @@ export default function AnimeClient({ id }: AnimeClientProps) {
                 {resumeInfo?.hasProgress && (resumeInfo.episode > 1 || resumeInfo.isCompleted) && (
                   <Link
                     href={`/watch/${id}/1?lang=${language === "dub" && counts && counts.is_dub !== null && 1 > counts.is_dub ? "sub" : language}`}
-                    className="font-label-caps text-xs text-on-surface-variant hover:text-white border border-outline-variant/50 hover:border-cyber-cyan px-4 py-4 clip-chip transition-all active:scale-95"
+                    className="font-label-caps text-xs text-on-surface-variant hover:text-white border border-outline-variant/50 hover:border-cyber-cyan px-4 py-4 clip-chip transition-[transform,border-color,color] duration-200 active:scale-95"
                   >
                     WATCH EP 1
                   </Link>
@@ -412,7 +424,8 @@ export default function AnimeClient({ id }: AnimeClientProps) {
                       alt={rel.title?.english || rel.title?.romaji || ""}
                       fill
                       sizes="64px"
-                      className="object-cover opacity-80 group-hover:opacity-100 group-hover:scale-105 transition-all duration-300"
+                      decoding="async"
+                      className="object-cover opacity-80 group-hover:opacity-100 group-hover:scale-105 transition-[transform,opacity] duration-300 ease-out"
                     />
                   </div>
                   <div className="flex flex-col justify-center overflow-hidden">
@@ -431,7 +444,7 @@ export default function AnimeClient({ id }: AnimeClientProps) {
         )}
       </div>
 
-      <section className="px-margin-mobile md:px-margin-desktop py-margin-desktop grid grid-cols-1 lg:grid-cols-12 gap-gutter relative bg-void-black min-h-screen">
+      <section className="relative z-20 px-margin-mobile md:px-margin-desktop py-margin-desktop grid grid-cols-1 lg:grid-cols-12 gap-gutter min-h-screen">
         {/* Left Column: Episodes */}
         <div className="lg:col-span-8 flex flex-col gap-stack-lg">
           <div className="flex flex-col md:flex-row md:items-center justify-between border-b border-outline-variant pb-4 gap-4">
@@ -448,7 +461,7 @@ export default function AnimeClient({ id }: AnimeClientProps) {
               <button
                 type="button"
                 onClick={() => setLanguage("sub")}
-                className={`flex items-center gap-1.5 font-label-caps text-xs px-3 py-1.5 transition-all cursor-pointer clip-chip ${
+                className={`flex items-center gap-1.5 font-label-caps text-xs px-3 py-1.5 transition-[transform,background-color,color] duration-200 active:scale-95 cursor-pointer clip-chip ${
                   language === "sub"
                     ? 'bg-neon-crimson text-void-black font-bold shadow-[0_0_10px_rgba(255,0,60,0.5)]'
                     : 'bg-surface-container-low text-on-surface-variant hover:bg-surface-glass hover:text-white'
@@ -464,7 +477,7 @@ export default function AnimeClient({ id }: AnimeClientProps) {
                   }
                 }}
                 disabled={dubAvailabilityUnknown || dubUnavailable}
-                className={`flex items-center gap-1.5 font-label-caps text-xs px-3 py-1.5 transition-all clip-chip ${
+                className={`flex items-center gap-1.5 font-label-caps text-xs px-3 py-1.5 transition-[transform,background-color,color] duration-200 active:scale-95 clip-chip ${
                   language === "dub"
                     ? 'bg-neon-crimson text-void-black font-bold shadow-[0_0_10px_rgba(255,0,60,0.5)]'
                     : 'bg-surface-container-low text-on-surface-variant hover:bg-surface-glass hover:text-white'
@@ -500,7 +513,7 @@ export default function AnimeClient({ id }: AnimeClientProps) {
                     type="button"
                     key={`chunk-${start}-${end}`}
                     onClick={() => setEpisodeChunk(i)}
-                    className={`font-label-caps text-xs px-4 py-2 border clip-chip transition-all ${
+                    className={`font-label-caps text-xs px-4 py-2 border clip-chip transition-[transform,background-color,border-color,color] duration-200 active:scale-95 ${
                       episodeChunk === i
                         ? 'bg-neon-crimson border-neon-crimson text-void-black font-bold'
                         : 'bg-surface-container border-outline-variant text-on-surface-variant hover:border-cyber-cyan hover:text-cyber-cyan'
@@ -521,7 +534,7 @@ export default function AnimeClient({ id }: AnimeClientProps) {
 
                 return (
                   <Link key={epNum} href={`/watch/${id}/${epNum}?lang=${targetLang}`}>
-                    <div className={`relative bg-surface-container hover:bg-neon-crimson hover:text-void-black text-on-surface border transition-colors clip-chip text-center cursor-pointer flex items-center justify-center p-3 font-headline-lg ${
+                    <div className={`relative bg-surface-container hover:bg-neon-crimson hover:text-void-black text-on-surface border transition-[transform,background-color,border-color,color] duration-150 active:scale-95 clip-chip text-center cursor-pointer flex items-center justify-center p-3 font-headline-lg ${
                       isCurrentWatchEp
                         ? 'border-cyber-cyan text-cyber-cyan shadow-[0_0_10px_rgba(0,240,255,0.3)] bg-cyber-cyan/10 font-bold'
                         : 'border-outline-variant hover:border-neon-crimson'
@@ -546,29 +559,32 @@ export default function AnimeClient({ id }: AnimeClientProps) {
 
           <div className="grid grid-cols-2 gap-4">
             {anime.recommendations?.slice(0, 6).map((rec) => (
-              <div key={rec.idMal || ""} className="perspective-[1000px]">
-                <Link href={`/anime/${rec.idMal || ""}`} className="relative aspect-3/4 bg-surface-container overflow-hidden group border border-outline-variant/30 hover:border-cyber-cyan transition-all duration-300 block clip-corner transform hover:rotate-x-[4deg] hover:rotate-y-[-4deg] hover:shadow-[0_20px_40px_rgba(0,240,255,0.15)]">
-                  <Image
-                    src={rec.coverImage?.extraLarge || ""}
-                    alt={rec.title?.english || rec.title?.romaji || ""}
-                    fill
-                    sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 20vw"
-                    className="object-cover opacity-80 group-hover:opacity-100 group-hover:scale-105 transition-all duration-500 z-0"
-                  />
-                  <div className="absolute inset-0 bg-linear-to-t from-void-black via-void-black/20 to-transparent z-0" />
-                  <div className="absolute top-2 right-2 bg-void-black/80 text-neon-crimson font-label-caps text-xs px-2 py-1 border border-neon-crimson/50 clip-chip z-10">
-                    {rec.averageScore ? (rec.averageScore / 10).toFixed(1) : "N/A"}
-                  </div>
-                  <div className="absolute bottom-0 left-0 w-full p-3 z-10">
-                    <h3 className="font-headline-md text-sm text-white leading-tight line-clamp-2 group-hover:text-cyber-cyan transition-colors drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)]">
-                      {rec.title?.english || rec.title?.romaji}
-                    </h3>
-                    <span className="font-label-caps text-xs text-on-surface-variant mt-1 inline-block">
-                      {rec.format || 'TV'}
-                    </span>
-                  </div>
-                </Link>
-              </div>
+              <Link
+                key={rec.idMal || ""}
+                href={`/anime/${rec.idMal || ""}`}
+                className="relative aspect-3/4 bg-surface-container overflow-hidden group border border-outline-variant/30 hover:border-cyber-cyan transition-[transform,border-color] duration-200 hover:-translate-y-0.5 active:scale-[0.98] block clip-corner"
+              >
+                <Image
+                  src={rec.coverImage?.extraLarge || ""}
+                  alt={rec.title?.english || rec.title?.romaji || ""}
+                  fill
+                  sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 20vw"
+                  decoding="async"
+                  className="object-cover opacity-85 group-hover:opacity-100 group-hover:scale-105 transition-[transform,opacity] duration-300 ease-out z-0"
+                />
+                <div className="absolute inset-0 bg-linear-to-t from-void-black via-void-black/20 to-transparent z-0" />
+                <div className="absolute top-2 right-2 bg-void-black/90 text-neon-crimson font-label-caps text-xs px-2 py-1 border border-neon-crimson/50 clip-chip z-10">
+                  {rec.averageScore ? (rec.averageScore / 10).toFixed(1) : "N/A"}
+                </div>
+                <div className="absolute bottom-0 left-0 w-full p-3 z-10">
+                  <h3 className="font-headline-md text-sm text-white leading-tight line-clamp-2 group-hover:text-cyber-cyan transition-colors">
+                    {rec.title?.english || rec.title?.romaji}
+                  </h3>
+                  <span className="font-label-caps text-xs text-on-surface-variant mt-1 inline-block">
+                    {rec.format || 'TV'}
+                  </span>
+                </div>
+              </Link>
             ))}
           </div>
         </div>

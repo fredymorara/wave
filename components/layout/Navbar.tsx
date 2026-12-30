@@ -64,8 +64,17 @@ export function Navbar() {
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
-  // Close menus on scroll
+  // Close menus on scroll (only attach listener while a menu is actually open)
+  const hasOpenMenu =
+    isMobileMenuOpen ||
+    isProfileMenuOpen ||
+    isFocused ||
+    isMobileSearchOpen ||
+    isNotificationPanelOpen;
+
   useEffect(() => {
+    if (!hasOpenMenu) return;
+
     const handleScroll = () => {
       if (isMobileMenuOpen) setIsMobileMenuOpen(false);
       if (isProfileMenuOpen) setIsProfileMenuOpen(false);
@@ -76,7 +85,7 @@ export function Navbar() {
 
     window.addEventListener("scroll", handleScroll, { passive: true });
     return () => window.removeEventListener("scroll", handleScroll);
-  }, [isMobileMenuOpen, isProfileMenuOpen, isFocused, isMobileSearchOpen, isNotificationPanelOpen]);
+  }, [hasOpenMenu, isMobileMenuOpen, isProfileMenuOpen, isFocused, isMobileSearchOpen, isNotificationPanelOpen]);
 
   useEffect(() => {
     if (!isMobileMenuOpen) return;
@@ -99,10 +108,10 @@ export function Navbar() {
 
   return (
     <nav
-      className={`fixed top-0 w-full z-50 pt-[env(safe-area-inset-top,0px)] transition-all duration-300 ${
+      className={`fixed top-0 w-full z-50 pt-[env(safe-area-inset-top,0px)] transition-colors duration-200 transform-gpu ${
         isTransparentNav
           ? "bg-linear-to-b from-void-black/70 via-void-black/25 to-transparent border-b border-neon-crimson/20"
-          : "bg-surface-glass/95 backdrop-blur-md border-b border-neon-crimson/20 shadow-[0_2px_16px_rgba(0,0,0,0.3)]"
+          : "bg-void-black/95 md:bg-surface-glass/95 md:backdrop-blur-sm border-b border-neon-crimson/20 shadow-[0_2px_16px_rgba(0,0,0,0.3)]"
       }`}
     >
       <div className="flex items-center gap-2 px-margin-mobile sm:px-6 lg:px-margin-desktop py-2 md:py-3 w-full max-w-full">
@@ -278,7 +287,7 @@ export function Navbar() {
             aria-label={isMobileMenuOpen ? "Close navigation menu" : "Open navigation menu"}
             aria-expanded={isMobileMenuOpen}
             aria-controls="mobile-navigation-menu"
-            className={`xl:hidden flex items-center justify-center w-10 h-10 transition-all duration-300 clip-corner ${isMobileMenuOpen ? 'bg-neon-crimson text-void-black shadow-[0_0_15px_rgba(255,0,60,0.5)]' : 'bg-surface-glass border border-outline-variant/30 text-on-surface hover:border-neon-crimson hover:text-neon-crimson'}`}
+            className={`xl:hidden flex items-center justify-center w-10 h-10 transition-[transform,background-color,border-color,color] duration-200 active:scale-95 clip-corner ${isMobileMenuOpen ? 'bg-neon-crimson text-void-black shadow-[0_0_15px_rgba(255,0,60,0.5)]' : 'bg-surface-glass border border-outline-variant/30 text-on-surface hover:border-neon-crimson hover:text-neon-crimson'}`}
             onClick={() => {
               setIsMobileMenuOpen(!isMobileMenuOpen);
               setIsMobileSearchOpen(false);
@@ -339,7 +348,7 @@ export function Navbar() {
           ) : (
             <button 
               onClick={() => openModal('login')}
-              className="hidden xl:flex items-center gap-2 bg-neon-crimson/10 border border-neon-crimson text-neon-crimson px-4 py-2 font-label-caps text-xs clip-chip hover:bg-neon-crimson hover:text-void-black transition-all active:scale-95 cursor-pointer"
+              className="hidden xl:flex items-center gap-2 bg-neon-crimson/10 border border-neon-crimson text-neon-crimson px-4 py-2 font-label-caps text-xs clip-chip hover:bg-neon-crimson hover:text-void-black transition-[transform,background-color,color] duration-200 active:scale-95 cursor-pointer"
             >
               <UserIcon className="w-4 h-4" /> LOG IN
             </button>
@@ -423,7 +432,7 @@ export function Navbar() {
                 <Link 
                   href="/profile" 
                   onClick={() => setIsMobileMenuOpen(false)}
-                  className="w-full py-3 bg-surface-glass border border-neon-crimson shadow-[0_0_15px_rgba(255,0,60,0.5)] text-center font-label-caps text-xs clip-chip text-white hover:bg-neon-crimson hover:text-void-black transition-all active:scale-[0.98]"
+                  className="w-full py-3 bg-surface-glass border border-neon-crimson shadow-[0_0_15px_rgba(255,0,60,0.5)] text-center font-label-caps text-xs clip-chip text-white hover:bg-neon-crimson hover:text-void-black transition-[transform,background-color,color] duration-200 active:scale-[0.98]"
                 >
                   PROFILE & WATCHLIST
                 </Link>

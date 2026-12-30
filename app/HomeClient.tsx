@@ -8,7 +8,7 @@ import { timeAgo } from "@/lib/timeAgo";
 import { useMounted } from "@/hooks/useMounted";
 import { useDeferredLoad } from "@/hooks/useDeferredLoad";
 import { HeroCarousel } from "@/components/home/HeroCarousel";
-import { useMemo, useRef, useState } from "react";
+import { useMemo, useRef } from "react";
 import { useRecentEpisodes, useSchedule, useTopThisWeek, useTrendingAnime } from "@/hooks/useAnime";
 import { dedupeHeroAnime, type AniListAnime } from "@/lib/api/anilist";
 import { sanitizeAnimeHtml } from "@/lib/utils/sanitizeHtml";
@@ -39,8 +39,6 @@ export default function HomeClient({ initialHeroAnime = [] }: HomeClientProps) {
   // Hydration safe store access
   const history = useWatchStore((state) => state.history);
   const mounted = useMounted();
-  const [activeHeroIndex, setActiveHeroIndex] = useState(0);
-  const activeHero = uniqueHeroAnimeList[activeHeroIndex] ?? uniqueHeroAnimeList[0];
 
   const trendingRef = useRef<HTMLDivElement>(null);
   const scheduleRef = useRef<HTMLDivElement>(null);
@@ -54,14 +52,16 @@ export default function HomeClient({ initialHeroAnime = [] }: HomeClientProps) {
 
   const historyItems = Object.values(history).sort((a, b) => b.timestamp - a.timestamp).slice(0, 5);
   const renderRecentCard = (anime: (typeof recentEpisodes)[number], idx: number) => (
-    <Link key={`recent-${anime.idMal || anime.id}-${idx}`} href={`/anime/${anime.idMal || anime.id}`} className="relative aspect-3/4 bg-surface-container rounded-none overflow-hidden group border border-outline-variant/25 hover:border-cyber-cyan transition-all duration-200 active:scale-[0.98] block clip-corner">
+    <Link key={`recent-${anime.idMal || anime.id}-${idx}`} href={`/anime/${anime.idMal || anime.id}`} className="relative aspect-3/4 bg-surface-container rounded-none overflow-hidden group border border-outline-variant/25 hover:border-cyber-cyan transition-[transform,border-color] duration-200 active:scale-[0.98] block clip-corner">
       <Image
         src={anime.coverImage.extraLarge}
         alt={anime.title.english || anime.title.romaji || ""}
         fill
-        className="absolute inset-0 object-cover opacity-85 group-hover:opacity-100 group-hover:scale-[1.03] transition-all duration-500 z-0"
+        sizes="(max-width: 768px) 50vw, (max-width: 1024px) 33vw, 20vw"
+        decoding="async"
+        className="absolute inset-0 object-cover opacity-85 group-hover:opacity-100 group-hover:scale-[1.03] transition-[transform,opacity] duration-300 ease-out z-0"
       />
-      <div className="absolute top-2 right-2 bg-void-black/85 backdrop-blur-sm text-neon-crimson font-label-caps text-xs px-2 py-1 border border-neon-crimson/50 clip-chip z-10">
+      <div className="absolute top-2 right-2 bg-void-black/90 text-neon-crimson font-label-caps text-xs px-2 py-1 border border-neon-crimson/50 clip-chip z-10">
         {anime.averageScore ? (anime.averageScore / 10).toFixed(1) : "N/A"}
       </div>
       <div className="absolute inset-0 bg-linear-to-t from-void-black via-void-black/25 to-transparent opacity-90 z-0" />
@@ -78,27 +78,15 @@ export default function HomeClient({ initialHeroAnime = [] }: HomeClientProps) {
 
   return (
     <div className="relative flex flex-col min-h-screen overflow-x-clip bg-void-black">
-      {/* Ambient Backdrop Layer (flicmovies.me style) */}
-      {activeHero && (
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 top-0 h-[185svh] overflow-hidden ambient-mask z-0 [contain:layout_style_paint]"
-        >
-          <Image
-            src={activeHero.backdropUrl || activeHero.bannerImage || activeHero.coverImage.extraLarge}
-            alt=""
-            fill
-            sizes="100vw"
-            className="object-cover object-top scale-125 blur-2xl md:blur-3xl saturate-150 opacity-45 md:opacity-50 transform-gpu transition-opacity duration-700"
-          />
-          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,rgba(255,0,60,0.12),transparent_62%)]" />
-          <div className="absolute inset-0 bg-linear-to-b from-void-black/10 via-void-black/45 to-void-black" />
-        </div>
-      )}
+      {/* Lightweight atmospheric glow (pure CSS gradient, zero blur pass) */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-0 h-[100svh] z-0 bg-[radial-gradient(ellipse_75%_45%_at_50%_0%,rgba(255,0,60,0.08),transparent_70%)]"
+      />
 
       {/* Hero Section via AniList Banners */}
       {uniqueHeroAnimeList.length > 0 ? (
-        <HeroCarousel animeList={uniqueHeroAnimeList} onActiveIndexChange={setActiveHeroIndex} />
+        <HeroCarousel animeList={uniqueHeroAnimeList} />
       ) : isHeroError ? (
         <div
           role="alert"
@@ -136,7 +124,7 @@ export default function HomeClient({ initialHeroAnime = [] }: HomeClientProps) {
               </h2>
               <Link
                 href="/continue-watching"
-                className="font-label-caps text-xs text-cyber-cyan hover:text-white border border-cyber-cyan/40 hover:border-cyber-cyan px-3 py-1.5 clip-chip transition-all flex items-center gap-1.5 group cursor-pointer"
+                className="font-label-caps text-xs text-cyber-cyan hover:text-white border border-cyber-cyan/40 hover:border-cyber-cyan px-3 py-1.5 clip-chip transition-[transform,border-color,color] duration-200 active:scale-95 flex items-center gap-1.5 group cursor-pointer"
               >
                 <span>VIEW ALL</span>
                 <ChevronRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
@@ -149,13 +137,15 @@ export default function HomeClient({ initialHeroAnime = [] }: HomeClientProps) {
                 const progressPct = resume.percentage;
 
                 return (
-                  <Link key={`history-${item.mal_id}-${idx}`} href={`/watch/${item.mal_id}/${targetEp}?lang=${item.language || "sub"}`} className="relative shrink-0 w-[78vw] sm:w-[46vw] md:w-auto snap-start aspect-video bg-surface-container overflow-hidden group border border-outline-variant/40 hover:border-cyber-cyan transition-all active:scale-[0.98] block clip-corner">
+                  <Link key={`history-${item.mal_id}-${idx}`} href={`/watch/${item.mal_id}/${targetEp}?lang=${item.language || "sub"}`} className="relative shrink-0 w-[78vw] sm:w-[46vw] md:w-auto snap-start aspect-video bg-surface-container overflow-hidden group border border-outline-variant/40 hover:border-cyber-cyan transition-[transform,border-color] duration-200 active:scale-[0.98] block clip-corner">
                     <Image 
                       src={item.image_url} 
                       alt={item.title} 
                       fill 
+                      sizes="(max-width: 640px) 78vw, (max-width: 768px) 46vw, (max-width: 1280px) 25vw, 20vw"
+                      decoding="async"
                       loading={idx === 0 ? "eager" : "lazy"}
-                      className="object-cover opacity-75 md:opacity-65 group-hover:opacity-100 group-hover:scale-[1.03] transition-all duration-500 z-0"
+                      className="object-cover opacity-75 md:opacity-65 group-hover:opacity-100 group-hover:scale-[1.03] transition-[transform,opacity] duration-300 ease-out z-0"
                     />
                     <div className="absolute inset-0 bg-linear-to-t from-void-black via-void-black/40 to-transparent z-0" />
                     <div className="absolute inset-0 flex items-center justify-center opacity-85 md:opacity-0 md:group-hover:opacity-100 transition-opacity z-10 bg-black/15 md:bg-black/20">
@@ -213,7 +203,7 @@ export default function HomeClient({ initialHeroAnime = [] }: HomeClientProps) {
                 type="button"
                 onClick={() => scroll(trendingRef, 'left')}
                 aria-label="Scroll trending anime left"
-                className="bg-surface-container border border-outline-variant hover:border-cyber-cyan hover:text-cyber-cyan p-2 text-on-surface-variant transition-all active:scale-95 clip-corner cursor-pointer"
+                className="bg-surface-container border border-outline-variant hover:border-cyber-cyan hover:text-cyber-cyan p-2 text-on-surface-variant transition-[transform,border-color,color] duration-200 active:scale-95 clip-corner cursor-pointer"
               >
                 <ChevronLeft className="w-5 h-5" />
               </button>
@@ -221,7 +211,7 @@ export default function HomeClient({ initialHeroAnime = [] }: HomeClientProps) {
                 type="button"
                 onClick={() => scroll(trendingRef, 'right')}
                 aria-label="Scroll trending anime right"
-                className="bg-surface-container border border-outline-variant hover:border-cyber-cyan hover:text-cyber-cyan p-2 text-on-surface-variant transition-all active:scale-95 clip-corner cursor-pointer"
+                className="bg-surface-container border border-outline-variant hover:border-cyber-cyan hover:text-cyber-cyan p-2 text-on-surface-variant transition-[transform,border-color,color] duration-200 active:scale-95 clip-corner cursor-pointer"
               >
                 <ChevronRight className="w-5 h-5" />
               </button>
@@ -238,19 +228,21 @@ export default function HomeClient({ initialHeroAnime = [] }: HomeClientProps) {
                   />
                 ))
               : trendingAnime?.map((anime, idx) => (
-              <Link key={`trending-${anime.idMal || anime.id}-${idx}`} href={`/anime/${anime.idMal || anime.id}`} className="relative shrink-0 w-50 md:w-62.5 aspect-2/3 bg-surface-container rounded-none overflow-hidden group snap-start border border-outline-variant/25 hover:border-neon-crimson transition-all duration-200 active:scale-[0.98] block clip-corner">
+              <Link key={`trending-${anime.idMal || anime.id}-${idx}`} href={`/anime/${anime.idMal || anime.id}`} className="relative shrink-0 w-50 md:w-62.5 aspect-2/3 bg-surface-container rounded-none overflow-hidden group snap-start border border-outline-variant/25 hover:border-neon-crimson transition-[transform,border-color] duration-200 active:scale-[0.98] block clip-corner">
                 <Image 
                   src={anime.coverImage.extraLarge} 
                   alt={anime.title.english || anime.title.romaji || ""} 
                   fill 
+                  sizes="(max-width: 768px) 200px, 250px"
+                  decoding="async"
                   loading={idx === 0 ? "eager" : "lazy"}
-                  className="absolute inset-0 object-cover group-hover:scale-[1.03] transition-transform duration-500 z-0"
+                  className="absolute inset-0 object-cover group-hover:scale-[1.03] transition-transform duration-300 ease-out z-0"
                 />
                 <div className="absolute top-0 left-0 bg-neon-crimson text-white font-label-caps text-sm font-bold px-3 py-1 z-10 clip-chip shadow-[0_0_10px_rgba(255,0,60,0.5)]">
                   #{idx + 1}
                 </div>
                 {anime.averageScore && (
-                  <div className="absolute top-2 right-2 bg-void-black/85 backdrop-blur-sm text-cyber-cyan font-label-caps text-xs px-2 py-0.5 border border-cyber-cyan/40 clip-chip z-10">
+                  <div className="absolute top-2 right-2 bg-void-black/90 text-cyber-cyan font-label-caps text-xs px-2 py-0.5 border border-cyber-cyan/40 clip-chip z-10">
                     {(anime.averageScore / 10).toFixed(1)}
                   </div>
                 )}
@@ -274,7 +266,7 @@ export default function HomeClient({ initialHeroAnime = [] }: HomeClientProps) {
 
         {/* Schedule Section */}
         {(!loadSchedule || isSchedulePending || (scheduleAnime && scheduleAnime.length > 0)) && (
-          <section className="px-margin-mobile md:px-margin-desktop border-b border-outline-variant/10 pb-12 relative group/section">
+          <section className="px-margin-mobile md:px-margin-desktop border-b border-outline-variant/10 pb-12 relative group/section [content-visibility:auto] [contain-intrinsic-size:auto_220px]">
             <div className="flex justify-between items-end mb-stack-lg gap-4">
               <h2 className="font-headline-xl text-headline-xl text-on-surface uppercase border-l-4 border-data-purple pl-3 flex items-center gap-3">
                 <CalendarClock className="text-data-purple w-6 h-6" /> Airing Now
@@ -282,7 +274,7 @@ export default function HomeClient({ initialHeroAnime = [] }: HomeClientProps) {
               <div className="flex items-center gap-2">
                 <Link
                   href="/schedule"
-                  className="hidden sm:inline-flex font-label-caps text-xs text-data-purple hover:text-white border border-data-purple/40 hover:border-data-purple px-3 py-2 clip-chip transition-all items-center gap-1.5 mr-1 cursor-pointer active:scale-95"
+                  className="hidden sm:inline-flex font-label-caps text-xs text-data-purple hover:text-white border border-data-purple/40 hover:border-data-purple px-3 py-2 clip-chip transition-[transform,border-color,color] duration-200 items-center gap-1.5 mr-1 cursor-pointer active:scale-95"
                 >
                   <span>SCHEDULE</span>
                   <ChevronRight className="w-3.5 h-3.5" />
@@ -291,7 +283,7 @@ export default function HomeClient({ initialHeroAnime = [] }: HomeClientProps) {
                   type="button"
                   aria-label="Scroll airing anime left"
                   onClick={() => scroll(scheduleRef, 'left')}
-                  className="bg-surface-container border border-outline-variant hover:border-data-purple hover:text-data-purple p-2 text-on-surface-variant transition-all active:scale-95 clip-corner cursor-pointer"
+                  className="bg-surface-container border border-outline-variant hover:border-data-purple hover:text-data-purple p-2 text-on-surface-variant transition-[transform,border-color,color] duration-200 active:scale-95 clip-corner cursor-pointer"
                 >
                   <ChevronLeft className="w-5 h-5" />
                 </button>
@@ -299,7 +291,7 @@ export default function HomeClient({ initialHeroAnime = [] }: HomeClientProps) {
                   type="button"
                   aria-label="Scroll airing anime right"
                   onClick={() => scroll(scheduleRef, 'right')}
-                  className="bg-surface-container border border-outline-variant hover:border-data-purple hover:text-data-purple p-2 text-on-surface-variant transition-all active:scale-95 clip-corner cursor-pointer"
+                  className="bg-surface-container border border-outline-variant hover:border-data-purple hover:text-data-purple p-2 text-on-surface-variant transition-[transform,border-color,color] duration-200 active:scale-95 clip-corner cursor-pointer"
                 >
                   <ChevronRight className="w-5 h-5" />
                 </button>
@@ -316,9 +308,9 @@ export default function HomeClient({ initialHeroAnime = [] }: HomeClientProps) {
                     />
                   ))
                 : scheduleAnime.map((anime, idx) => (
-                <Link key={`schedule-${anime.idMal || anime.id}-${idx}`} href={`/anime/${anime.idMal || anime.id}`} className="relative shrink-0 w-70 h-24 bg-surface-container-low border border-outline-variant/30 flex items-center p-3 gap-4 group hover:border-data-purple hover:bg-surface-container transition-all active:scale-[0.98] snap-start clip-corner">
+                <Link key={`schedule-${anime.idMal || anime.id}-${idx}`} href={`/anime/${anime.idMal || anime.id}`} className="relative shrink-0 w-70 h-24 bg-surface-container-low border border-outline-variant/30 flex items-center p-3 gap-4 group hover:border-data-purple hover:bg-surface-container transition-[transform,border-color,background-color] duration-200 active:scale-[0.98] snap-start clip-corner">
                   <div className="relative w-16 h-full shrink-0 overflow-hidden">
-                    <Image src={anime.coverImage.large} alt={anime.title.english || anime.title.romaji || ""} fill className="object-cover group-hover:scale-105 transition-transform duration-300" />
+                    <Image src={anime.coverImage.large} alt={anime.title.english || anime.title.romaji || ""} fill sizes="64px" decoding="async" className="object-cover group-hover:scale-105 transition-transform duration-300 ease-out" />
                   </div>
                   <div className="flex-1 overflow-hidden">
                     <h3 className="font-headline-lg text-[16px] text-white leading-tight truncate group-hover:text-cyber-cyan transition-colors">
@@ -336,7 +328,7 @@ export default function HomeClient({ initialHeroAnime = [] }: HomeClientProps) {
 
         {/* Top Anime This Week (Expanded Bento Style) */}
         {(!loadTopThisWeek || isTopPending || (topThisWeek && topThisWeek.length > 0)) && (
-          <section className="px-margin-mobile md:px-margin-desktop bg-surface-container-lowest/60 py-10 border-y border-outline-variant/15">
+          <section className="px-margin-mobile md:px-margin-desktop py-10 border-y border-outline-variant/15 [content-visibility:auto] [contain-intrinsic-size:auto_520px]">
             <h2 className="font-headline-xl text-headline-xl text-on-surface uppercase border-l-4 border-cyber-cyan pl-3 mb-stack-lg">
               Top Anime This Week
             </h2>
@@ -350,17 +342,19 @@ export default function HomeClient({ initialHeroAnime = [] }: HomeClientProps) {
             ) : (
               <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-gutter">
                 {/* Large Feature Item (Takes up 2x2) */}
-                <Link href={`/anime/${topThisWeek[0].idMal || topThisWeek[0].id}`} className="md:col-span-2 md:row-span-2 relative aspect-square md:aspect-auto md:min-h-[380px] bg-surface-container overflow-hidden group border border-outline-variant/25 hover:border-cyber-cyan transition-all active:scale-[0.99] block clip-corner">
+                <Link href={`/anime/${topThisWeek[0].idMal || topThisWeek[0].id}`} className="md:col-span-2 md:row-span-2 relative aspect-square md:aspect-auto md:min-h-[380px] bg-surface-container overflow-hidden group border border-outline-variant/25 hover:border-cyber-cyan transition-[transform,border-color] duration-200 active:scale-[0.99] block clip-corner">
                   <Image 
                     src={topThisWeek[0].bannerImage || topThisWeek[0].coverImage.extraLarge} 
                     alt={topThisWeek[0].title.english || topThisWeek[0].title.romaji || ""} 
                     fill 
-                    className="absolute inset-0 object-cover opacity-70 group-hover:opacity-100 group-hover:scale-105 transition-all duration-700 z-0"
+                    sizes="(max-width: 768px) 100vw, 50vw"
+                    decoding="async"
+                    className="absolute inset-0 object-cover opacity-75 group-hover:opacity-100 group-hover:scale-105 transition-[transform,opacity] duration-500 ease-out z-0"
                   />
                   <div className="absolute inset-0 bg-linear-to-t from-void-black/95 via-void-black/30 to-transparent z-0" />
                   <div className="absolute bottom-0 left-0 w-full p-6 sm:p-8 flex justify-between items-end z-10 gap-4">
                     <div className="max-w-[80%]">
-                      <span className="clip-chip bg-void-black/85 backdrop-blur-sm text-cyber-cyan font-label-caps text-xs px-3 py-1 uppercase border border-cyber-cyan/60 mb-3 inline-block">#1 This Week</span>
+                      <span className="clip-chip bg-void-black/90 text-cyber-cyan font-label-caps text-xs px-3 py-1 uppercase border border-cyber-cyan/60 mb-3 inline-block">#1 This Week</span>
                       <h3 className="font-headline-lg text-2xl sm:text-3xl text-white leading-tight line-clamp-2 group-hover:text-cyber-cyan transition-colors">
                         {topThisWeek[0].title.english || topThisWeek[0].title.romaji}
                       </h3>
@@ -371,7 +365,7 @@ export default function HomeClient({ initialHeroAnime = [] }: HomeClientProps) {
                         />
                       )}
                     </div>
-                    <span aria-hidden="true" className="bg-surface-glass backdrop-blur-md p-4 border border-outline-variant clip-corner text-white group-hover:text-neon-crimson group-hover:border-neon-crimson group-hover:scale-110 transition-all group-hover:shadow-[0_0_15px_rgba(255,0,60,0.5)] shrink-0">
+                    <span aria-hidden="true" className="bg-void-black/80 p-4 border border-outline-variant clip-corner text-white group-hover:text-neon-crimson group-hover:border-neon-crimson group-hover:scale-110 transition-[transform,border-color,color] duration-200 shrink-0">
                       <Play className="w-7 h-7 sm:w-8 sm:h-8 fill-current" />
                     </span>
                   </div>
@@ -379,14 +373,16 @@ export default function HomeClient({ initialHeroAnime = [] }: HomeClientProps) {
                 
                 {/* Grid Items */}
                 {topThisWeek.slice(1, 9).map((anime, idx) => (
-                  <Link key={`top-${anime.idMal || anime.id}-${idx}`} href={`/anime/${anime.idMal || anime.id}`} className="relative aspect-4/3 bg-surface-container overflow-hidden group border border-outline-variant/25 hover:border-neon-crimson transition-all active:scale-[0.98] block clip-corner">
+                  <Link key={`top-${anime.idMal || anime.id}-${idx}`} href={`/anime/${anime.idMal || anime.id}`} className="relative aspect-4/3 bg-surface-container overflow-hidden group border border-outline-variant/25 hover:border-neon-crimson transition-[transform,border-color] duration-200 active:scale-[0.98] block clip-corner">
                     <Image 
                       src={anime.coverImage.extraLarge} 
                       alt={anime.title.english || anime.title.romaji || ""} 
                       fill 
-                      className="absolute inset-0 object-cover opacity-65 group-hover:opacity-95 group-hover:scale-105 transition-all duration-500 z-0"
+                      sizes="(max-width: 768px) 100vw, (max-width: 1024px) 33vw, 25vw"
+                      decoding="async"
+                      className="absolute inset-0 object-cover opacity-70 group-hover:opacity-95 group-hover:scale-105 transition-[transform,opacity] duration-300 ease-out z-0"
                     />
-                    <div className="absolute top-2 left-2 bg-void-black/85 backdrop-blur-sm text-on-surface font-label-caps text-xs px-2 py-0.5 border border-outline-variant/50 clip-chip z-10">
+                    <div className="absolute top-2 left-2 bg-void-black/90 text-on-surface font-label-caps text-xs px-2 py-0.5 border border-outline-variant/50 clip-chip z-10">
                       #{idx + 2}
                     </div>
                     <div className="absolute inset-0 bg-linear-to-t from-void-black/90 via-void-black/20 to-transparent z-0" />
@@ -405,14 +401,14 @@ export default function HomeClient({ initialHeroAnime = [] }: HomeClientProps) {
 
         {/* Recent Releases (Normal Grid) */}
         {(!loadRecentEpisodes || isRecentPending || (recentEpisodes && recentEpisodes.length > 0)) && (
-          <section className="px-margin-mobile md:px-margin-desktop py-4">
+          <section className="px-margin-mobile md:px-margin-desktop py-4 [content-visibility:auto] [contain-intrinsic-size:auto_760px]">
             <div className="flex justify-between items-end mb-stack-lg">
               <h2 className="font-headline-xl text-headline-xl text-on-surface uppercase border-l-4 border-cyber-cyan pl-3">
                 Recent Releases
               </h2>
               <Link
                 href="/search"
-                className="font-label-caps text-xs text-cyber-cyan hover:text-white border border-cyber-cyan/40 hover:border-cyber-cyan px-3 py-1.5 clip-chip transition-all flex items-center gap-1.5 group cursor-pointer active:scale-95"
+                className="font-label-caps text-xs text-cyber-cyan hover:text-white border border-cyber-cyan/40 hover:border-cyber-cyan px-3 py-1.5 clip-chip transition-[transform,border-color,color] duration-200 flex items-center gap-1.5 group cursor-pointer active:scale-95"
               >
                 <span>EXPLORE LIBRARY</span>
                 <ChevronRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />

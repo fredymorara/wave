@@ -277,34 +277,16 @@ html {
 
 @keyframes ken-burns {
   0% {
-    transform: scale(1);
+    transform: translate3d(0, 0, 0) scale(1);
   }
   100% {
-    transform: scale(1.08);
-  }
-}
-
-@keyframes breathe {
-  0% {
-    transform: translate(0px, 0px) scale(1);
-  }
-  33% {
-    transform: translate(20px, -30px) scale(1.05);
-  }
-  66% {
-    transform: translate(-10px, 20px) scale(0.95);
-  }
-  100% {
-    transform: translate(0px, 0px) scale(1);
+    transform: translate3d(0, 0, 0) scale(1.07);
   }
 }
 
 .animate-ken-burns {
+  will-change: transform;
   animation: ken-burns 15s ease-out forwards;
-}
-
-.animate-breathe {
-  animation: breathe 10s ease-in-out infinite alternate;
 }
 
 .synopsis-copy {
@@ -327,20 +309,9 @@ html {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .animate-ken-burns,
-  .animate-breathe {
+  .animate-ken-burns {
     animation: none !important;
   }
-}
-
-.ambient-mask {
-  -webkit-mask-image: linear-gradient(#000 0% 32%, rgba(0, 0, 0, 0.72) 55%, rgba(0, 0, 0, 0.3) 78%, transparent 100%);
-  mask-image: linear-gradient(#000 0% 32%, rgba(0, 0, 0, 0.72) 55%, rgba(0, 0, 0, 0.3) 78%, transparent 100%);
-}
-
-.hero-backdrop-mask {
-  -webkit-mask-image: linear-gradient(#000 0% 54%, rgba(0, 0, 0, 0.65) 74%, rgba(0, 0, 0, 0.22) 89%, transparent 100%);
-  mask-image: linear-gradient(#000 0% 54%, rgba(0, 0, 0, 0.65) 74%, rgba(0, 0, 0, 0.22) 89%, transparent 100%);
 }
 
 /* Cyberpunk HUD Chamfered Geometry */

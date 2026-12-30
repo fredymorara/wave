@@ -184,7 +184,7 @@ export function SeasonSelector({
               onClick={() => scrollDesktop("left")}
               disabled={!canScrollLeft}
               aria-label="Scroll seasons left"
-              className="h-8 w-8 flex items-center justify-center bg-surface-container border border-outline-variant/60 text-on-surface-variant hover:border-cyber-cyan hover:text-cyber-cyan disabled:opacity-30 disabled:pointer-events-none transition-all active:scale-95 clip-corner cursor-pointer"
+              className="h-8 w-8 flex items-center justify-center bg-surface-container border border-outline-variant/60 text-on-surface-variant hover:border-cyber-cyan hover:text-cyber-cyan disabled:opacity-30 disabled:pointer-events-none transition-[transform,border-color,color] duration-200 active:scale-95 clip-corner cursor-pointer"
             >
               <ChevronLeft className="w-4 h-4" />
             </button>
@@ -193,7 +193,7 @@ export function SeasonSelector({
               onClick={() => scrollDesktop("right")}
               disabled={!canScrollRight}
               aria-label="Scroll seasons right"
-              className="h-8 w-8 flex items-center justify-center bg-surface-container border border-outline-variant/60 text-on-surface-variant hover:border-cyber-cyan hover:text-cyber-cyan disabled:opacity-30 disabled:pointer-events-none transition-all active:scale-95 clip-corner cursor-pointer"
+              className="h-8 w-8 flex items-center justify-center bg-surface-container border border-outline-variant/60 text-on-surface-variant hover:border-cyber-cyan hover:text-cyber-cyan disabled:opacity-30 disabled:pointer-events-none transition-[transform,border-color,color] duration-200 active:scale-95 clip-corner cursor-pointer"
             >
               <ChevronRight className="w-4 h-4" />
             </button>
@@ -280,7 +280,7 @@ export function SeasonSelector({
               <Link
                 key={`mobile-${targetId}`}
                 href={`/watch/${targetId}/${targetEpisode}?lang=${effectiveLanguage}`}
-                className="min-h-11 max-w-[220px] shrink-0 snap-start px-3.5 flex items-center gap-2 whitespace-nowrap clip-chip border border-outline-variant/50 bg-surface-container text-on-surface hover:border-cyber-cyan hover:text-cyber-cyan active:scale-95 transition-all"
+                className="min-h-11 max-w-[220px] shrink-0 snap-start px-3.5 flex items-center gap-2 whitespace-nowrap clip-chip border border-outline-variant/50 bg-surface-container text-on-surface hover:border-cyber-cyan hover:text-cyber-cyan active:scale-95 transition-[transform,border-color,color] duration-200"
               >
                 {chipInner}
               </Link>
@@ -414,7 +414,7 @@ export function SeasonSelector({
               <Link
                 key={`desktop-${targetId}`}
                 href={`/watch/${targetId}/${targetEpisode}?lang=${effectiveLanguage}`}
-                className="relative min-w-[195px] max-w-[235px] shrink-0 snap-start overflow-hidden clip-corner border border-outline-variant/40 bg-surface-container hover:border-cyber-cyan hover:bg-surface-container-high transition-all active:scale-[0.98] focus-visible:outline-none focus-visible:border-cyber-cyan"
+                className="relative min-w-[195px] max-w-[235px] shrink-0 snap-start overflow-hidden clip-corner border border-outline-variant/40 bg-surface-container hover:border-cyber-cyan hover:bg-surface-container-high transition-[transform,border-color,background-color] duration-200 active:scale-[0.98] focus-visible:outline-none focus-visible:border-cyber-cyan"
               >
                 {cardContent}
               </Link>

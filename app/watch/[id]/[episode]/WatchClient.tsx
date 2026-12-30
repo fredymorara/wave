@@ -757,7 +757,9 @@ export default function WatchClient({ id, episode }: WatchClientProps) {
                   src={anime.bannerImage || anime.coverImage?.extraLarge || ""}
                   alt="Banner"
                   fill
-                  className="object-cover opacity-10 md:opacity-20 mix-blend-screen"
+                  sizes="(max-width: 1024px) 100vw, 33vw"
+                  decoding="async"
+                  className="object-cover opacity-15 md:opacity-20"
                 />
                 <div className="absolute inset-0 bg-linear-to-r from-void-black via-void-black/80 to-transparent" />
                 <div className="absolute inset-0 bg-linear-to-t from-void-black via-transparent to-transparent" />
@@ -771,6 +773,8 @@ export default function WatchClient({ id, episode }: WatchClientProps) {
                     src={anime.coverImage?.extraLarge || anime.coverImage?.large}
                     alt={titleStr || ""}
                     fill
+                    sizes="96px"
+                    decoding="async"
                     className="object-cover"
                   />
                 </div>
@@ -805,13 +809,14 @@ export default function WatchClient({ id, episode }: WatchClientProps) {
             
             <div className="grid grid-cols-2 gap-4">
               {anime.recommendations?.slice(0, 8).map((rec) => (
-                <Link key={rec.idMal || ""} href={`/anime/${rec.idMal || ""}`} className="relative aspect-3/4 bg-surface-container overflow-hidden group border border-outline-variant/30 hover:border-cyber-cyan transition-all block clip-corner">
+                <Link key={rec.idMal || ""} href={`/anime/${rec.idMal || ""}`} className="relative aspect-3/4 bg-surface-container overflow-hidden group border border-outline-variant/30 hover:border-cyber-cyan transition-[transform,border-color] duration-200 active:scale-[0.98] block clip-corner">
                   <Image 
                     src={rec.coverImage?.extraLarge || rec.coverImage?.large || ""} 
                     alt={rec.title?.english || rec.title?.romaji || ""} 
                     fill 
                     sizes="(max-width: 640px) 50vw, (max-width: 1024px) 25vw, 15vw"
-                    className="object-cover opacity-80 group-hover:opacity-100 group-hover:scale-105 transition-all duration-300 z-0"
+                    decoding="async"
+                    className="object-cover opacity-85 group-hover:opacity-100 group-hover:scale-105 transition-[transform,opacity] duration-300 ease-out z-0"
                   />
                   <div className="absolute inset-0 bg-linear-to-t from-void-black via-void-black/20 to-transparent z-0" />
                   <div className="absolute top-2 right-2 bg-void-black/80 text-neon-crimson font-label-caps text-xs px-2 py-1 border border-neon-crimson/50 clip-chip z-10">

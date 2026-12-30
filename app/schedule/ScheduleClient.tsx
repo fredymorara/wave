@@ -160,19 +160,21 @@ export default function ScheduleClient() {
         {groupedSchedule.map((group) => {
           const theme = getThemeProps(group.order);
           return (
-            <div key={group.label}>
+            <div key={group.label} className="[content-visibility:auto] [contain-intrinsic-size:auto_380px]">
               <h2 className={`font-headline-lg text-xl text-on-surface border-l-4 pl-3 mb-6 uppercase ${theme.border}`}>
                 {group.label}
               </h2>
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-gutter">
                 {group.items.map((anime, idx) => (
-                  <Link key={`sched-${group.label}-${anime.idMal || anime.id}-${idx}`} href={`/anime/${anime.idMal}`} className={`relative flex flex-row gap-4 bg-surface-container p-3 overflow-hidden group border border-outline-variant/20 transition-all duration-300 clip-corner ${theme.hoverBorder}`}>
+                  <Link key={`sched-${group.label}-${anime.idMal || anime.id}-${idx}`} href={`/anime/${anime.idMal}`} className={`relative flex flex-row gap-4 bg-surface-container p-3 overflow-hidden group border border-outline-variant/20 transition-[transform,border-color] duration-200 active:scale-[0.98] clip-corner ${theme.hoverBorder}`}>
                     <div className="relative w-20 md:w-24 aspect-3/4 shrink-0 bg-void-black">
                       <Image 
                         src={anime.coverImage.large || anime.coverImage.extraLarge} 
                         alt={anime.title.english || anime.title.romaji || ""} 
                         fill 
-                        className="object-cover group-hover:scale-105 transition-transform duration-300"
+                        sizes="(max-width: 768px) 80px, 96px"
+                        decoding="async"
+                        className="object-cover group-hover:scale-105 transition-transform duration-300 ease-out"
                       />
                     </div>
                     <div className="flex-1 flex flex-col min-w-0 py-1">

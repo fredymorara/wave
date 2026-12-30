@@ -31,15 +31,17 @@ export function ProfileAnimeCard({ animeId, dateAdded, anime: prefetchedAnime }:
   return (
     <div className="relative aspect-3/4 bg-surface-container overflow-hidden group border border-outline-variant/30 hover:border-cyber-cyan transition-[transform,border-color] duration-200 hover:-translate-y-0.5 active:scale-[0.98] block clip-corner">
       <Link href={`/anime/${animeId}`} className="absolute inset-0 z-0">
-        <Image 
-          src={anime.coverImage?.large || anime.coverImage?.extraLarge || ""} 
-          alt={anime.title?.english || anime.title?.romaji || "Anime"} 
-          fill 
-          unoptimized
-          sizes="(max-width: 768px) 50vw, 33vw"
-          decoding="async"
-          className="object-cover opacity-85 group-hover:opacity-100 group-hover:scale-105 transition-[transform,opacity] duration-300 ease-out z-0"
-        />
+        {(anime.coverImage?.large || anime.coverImage?.extraLarge) && (
+          <Image 
+            src={anime.coverImage.large || anime.coverImage.extraLarge} 
+            alt={anime.title?.english || anime.title?.romaji || "Anime"} 
+            fill 
+            unoptimized
+            sizes="(max-width: 768px) 50vw, 33vw"
+            decoding="async"
+            className="object-cover opacity-85 group-hover:opacity-100 group-hover:scale-105 transition-[transform,opacity] duration-300 ease-out z-0"
+          />
+        )}
         <div className="absolute inset-0 bg-linear-to-t from-void-black via-void-black/40 to-transparent z-0" />
       </Link>
       

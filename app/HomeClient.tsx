@@ -81,7 +81,7 @@ export default function HomeClient({ initialHeroAnime = [] }: HomeClientProps) {
       {/* Lightweight atmospheric glow (pure CSS gradient, zero blur pass) */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 h-[100svh] z-0 bg-[radial-gradient(ellipse_75%_45%_at_50%_0%,rgba(255,0,60,0.08),transparent_70%)]"
+        className="pointer-events-none absolute inset-x-0 top-0 h-svh z-0 bg-[radial-gradient(ellipse_75%_45%_at_50%_0%,rgba(255,0,60,0.08),transparent_70%)]"
       />
 
       {/* Hero Section via AniList Banners */}
@@ -90,7 +90,7 @@ export default function HomeClient({ initialHeroAnime = [] }: HomeClientProps) {
       ) : isHeroError ? (
         <div
           role="alert"
-          className="flex h-[500px] w-full flex-col items-center justify-center gap-4 bg-surface-container px-6 text-center md:h-[660px]"
+          className="flex h-125 w-full flex-col items-center justify-center gap-4 bg-surface-container px-6 text-center md:h-165"
         >
           <p className="font-label-caps text-sm tracking-widest text-on-surface-variant">
             Featured anime could not be loaded.
@@ -106,7 +106,7 @@ export default function HomeClient({ initialHeroAnime = [] }: HomeClientProps) {
       ) : (
         <div
           aria-hidden="true"
-          className="h-[500px] w-full bg-void-black md:h-[660px]"
+          className="h-125 w-full bg-void-black md:h-165"
           style={{
             backgroundImage:
               "radial-gradient(ellipse at 70% 35%, rgba(0, 240, 255, 0.1), transparent 38%), radial-gradient(ellipse at 22% 78%, rgba(255, 0, 60, 0.1), transparent 42%), linear-gradient(180deg, #0b0b10, #020204)",
@@ -114,7 +114,7 @@ export default function HomeClient({ initialHeroAnime = [] }: HomeClientProps) {
         />
       )}
 
-      <div className="relative z-20 mt-4 sm:mt-2 md:-mt-[10svh] lg:-mt-[13svh] flex-1 space-y-10 md:space-y-12 pb-12">
+      <div className="relative z-20 mt-4 sm:mt-2 md:mt-[-10svh] lg:mt-[-13svh] flex-1 space-y-10 md:space-y-12 pb-12">
         {/* Continue Watching Section */}
         {mounted && historyItems.length > 0 && (
           <section className="px-margin-mobile md:px-margin-desktop">
@@ -336,7 +336,7 @@ export default function HomeClient({ initialHeroAnime = [] }: HomeClientProps) {
             </h2>
             {(!loadTopThisWeek || isTopPending) && topThisWeek.length === 0 ? (
               <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-gutter">
-                <div aria-hidden="true" className="md:col-span-2 md:row-span-2 aspect-square md:aspect-auto md:min-h-[380px] bg-surface-container border border-outline-variant/20 clip-corner animate-pulse" />
+                <div aria-hidden="true" className="md:col-span-2 md:row-span-2 aspect-square md:aspect-auto md:min-h-95 bg-surface-container border border-outline-variant/20 clip-corner animate-pulse" />
                 {Array.from({ length: 8 }).map((_, idx) => (
                   <div key={`top-skel-${idx}`} aria-hidden="true" className="aspect-4/3 bg-surface-container border border-outline-variant/20 clip-corner animate-pulse" />
                 ))}
@@ -344,7 +344,7 @@ export default function HomeClient({ initialHeroAnime = [] }: HomeClientProps) {
             ) : (
               <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-gutter">
                 {/* Large Feature Item (Takes up 2x2) */}
-                <Link href={`/anime/${topThisWeek[0].idMal || topThisWeek[0].id}`} className="md:col-span-2 md:row-span-2 relative aspect-square md:aspect-auto md:min-h-[380px] bg-surface-container overflow-hidden group border border-outline-variant/25 hover:border-cyber-cyan transition-[transform,border-color] duration-200 active:scale-[0.99] block clip-corner">
+                <Link href={`/anime/${topThisWeek[0].idMal || topThisWeek[0].id}`} className="md:col-span-2 md:row-span-2 relative aspect-square md:aspect-auto md:min-h-95 bg-surface-container overflow-hidden group border border-outline-variant/25 hover:border-cyber-cyan transition-[transform,border-color] duration-200 active:scale-[0.99] block clip-corner">
                   <Image 
                     src={topThisWeek[0].bannerImage || topThisWeek[0].coverImage.extraLarge} 
                     alt={topThisWeek[0].title.english || topThisWeek[0].title.romaji || ""} 

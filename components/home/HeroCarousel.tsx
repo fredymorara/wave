@@ -66,31 +66,35 @@ export function HeroCarousel({ animeList, onActiveIndexChange }: HeroCarouselPro
   const [isDocumentVisible, setIsDocumentVisible] = React.useState(true);
 
   const heroRef = React.useRef<HTMLDivElement>(null);
+  const activeIndexRef = React.useRef(0);
   const touchStartRef = React.useRef<number | null>(null);
   const touchEndRef = React.useRef<number | null>(null);
+  const touchStartYRef = React.useRef<number | null>(null);
+  const touchEndYRef = React.useRef<number | null>(null);
   const leavingTimeoutRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const len = animeList.length;
   const safeActiveIndex = len > 0 ? activeIndex % len : 0;
 
   React.useEffect(() => {
+    activeIndexRef.current = safeActiveIndex;
     onActiveIndexChange?.(safeActiveIndex);
   }, [safeActiveIndex, onActiveIndexChange]);
 
   const goToSlide = React.useCallback(
     (nextIdx: number) => {
       if (len === 0) return;
+      const current = activeIndexRef.current % len;
       const normalized = ((nextIdx % len) + len) % len;
-      setActiveIndex((prev) => {
-        const current = prev % len;
-        if (current === normalized) return prev;
-        setLeavingIndex(current);
-        if (leavingTimeoutRef.current) clearTimeout(leavingTimeoutRef.current);
-        leavingTimeoutRef.current = setTimeout(() => {
-          setLeavingIndex(null);
-        }, 1050);
-        return normalized;
-      });
+      if (current === normalized) return;
+
+      activeIndexRef.current = normalized;
+      setLeavingIndex(current);
+      setActiveIndex(normalized);
+      if (leavingTimeoutRef.current) clearTimeout(leavingTimeoutRef.current);
+      leavingTimeoutRef.current = setTimeout(() => {
+        setLeavingIndex(null);
+      }, 1050);
     },
     [len]
   );
@@ -137,16 +141,7 @@ export function HeroCarousel({ animeList, onActiveIndexChange }: HeroCarouselPro
       if (interval) clearInterval(interval);
       if (!motionPreference.matches) {
         interval = setInterval(() => {
-          setActiveIndex((prev) => {
-            const current = prev % len;
-            const next = (current + 1) % len;
-            setLeavingIndex(current);
-            if (leavingTimeoutRef.current) clearTimeout(leavingTimeoutRef.current);
-            leavingTimeoutRef.current = setTimeout(() => {
-              setLeavingIndex(null);
-            }, 1050);
-            return next;
-          });
+          goToSlide(activeIndexRef.current + 1);
         }, slideDuration);
       }
     };
@@ -157,42 +152,56 @@ export function HeroCarousel({ animeList, onActiveIndexChange }: HeroCarouselPro
       if (interval) clearInterval(interval);
       motionPreference.removeEventListener("change", startAutoplay);
     };
-  }, [len, isPaused, isInView, isDocumentVisible]);
+  }, [len, isPaused, isInView, isDocumentVisible, goToSlide]);
 
-  // Zero-re-render touch swipe handlers (single-finger, cancel-safe)
+  // Zero-re-render touch swipe handlers (single-finger, vertical-scroll safe)
   const handleTouchStart = (e: React.TouchEvent) => {
     if (e.targetTouches.length !== 1) {
       touchStartRef.current = null;
       touchEndRef.current = null;
+      touchStartYRef.current = null;
+      touchEndYRef.current = null;
       return;
     }
     touchEndRef.current = null;
+    touchEndYRef.current = null;
     touchStartRef.current = e.targetTouches[0].clientX;
+    touchStartYRef.current = e.targetTouches[0].clientY;
   };
 
   const handleTouchMove = (e: React.TouchEvent) => {
     if (e.targetTouches.length !== 1 || touchStartRef.current === null) return;
     touchEndRef.current = e.targetTouches[0].clientX;
+    touchEndYRef.current = e.targetTouches[0].clientY;
   };
 
   const handleTouchCancel = () => {
     touchStartRef.current = null;
     touchEndRef.current = null;
+    touchStartYRef.current = null;
+    touchEndYRef.current = null;
   };
 
   const handleTouchEnd = () => {
-    const start = touchStartRef.current;
-    const end = touchEndRef.current;
-    if (start !== null && end !== null) {
-      const distance = start - end;
-      if (distance > swipeThreshold) {
-        goToSlide(safeActiveIndex + 1);
-      } else if (distance < -swipeThreshold) {
-        goToSlide(safeActiveIndex - 1);
+    const startX = touchStartRef.current;
+    const endX = touchEndRef.current;
+    const startY = touchStartYRef.current;
+    const endY = touchEndYRef.current;
+    if (startX !== null && endX !== null) {
+      const dx = startX - endX;
+      const dy = startY !== null && endY !== null ? startY - endY : 0;
+      if (Math.abs(dx) > Math.abs(dy)) {
+        if (dx > swipeThreshold) {
+          goToSlide(safeActiveIndex + 1);
+        } else if (dx < -swipeThreshold) {
+          goToSlide(safeActiveIndex - 1);
+        }
       }
     }
     touchStartRef.current = null;
     touchEndRef.current = null;
+    touchStartYRef.current = null;
+    touchEndYRef.current = null;
   };
 
   const scrollPrev = () => goToSlide(safeActiveIndex - 1);
@@ -244,6 +253,12 @@ export function HeroCarousel({ animeList, onActiveIndexChange }: HeroCarouselPro
         if (!shouldMount) return null;
 
         const targetId = anime.idMal || anime.id;
+        const heroImageSrc =
+          anime.backdropUrl ||
+          anime.bannerImage ||
+          anime.coverImage.extraLarge ||
+          anime.coverImage.large ||
+          "";
 
         return (
           <div
@@ -255,17 +270,18 @@ export function HeroCarousel({ animeList, onActiveIndexChange }: HeroCarouselPro
           >
             {/* Background Image with Ken Burns & Clear -> Translucent -> Dark Fade */}
             <div className="absolute inset-0 z-0 pointer-events-none overflow-hidden">
-              <Image
-                src={anime.backdropUrl || anime.bannerImage || anime.coverImage.extraLarge}
-                alt={anime.title.english || anime.title.romaji || "Anime"}
-                fill
-                quality={80}
-                sizes="100vw"
-                decoding="async"
-                priority={index === 0}
-                className={`object-cover object-center opacity-88 md:opacity-84 origin-center ${isActive && canAnimate ? "animate-ken-burns" : ""}`}
-                loading={isActive || index === 0 ? "eager" : "lazy"}
-              />
+              {heroImageSrc && (
+                <Image
+                  src={heroImageSrc}
+                  alt={anime.title.english || anime.title.romaji || "Anime"}
+                  fill
+                  sizes="100vw"
+                  decoding="async"
+                  priority={index === 0}
+                  className={`object-cover object-center opacity-88 md:opacity-84 origin-center ${isActive && canAnimate ? "animate-ken-burns" : ""}`}
+                  loading={index === 0 ? undefined : isActive ? "eager" : "lazy"}
+                />
+              )}
               <div className="absolute inset-0 bg-linear-to-r from-void-black/90 via-void-black/40 to-transparent" />
               <div className="md:hidden absolute inset-0 bg-linear-to-t from-void-black via-void-black/45 to-transparent" />
               <div className="absolute inset-x-0 top-0 h-32 bg-linear-to-b from-void-black/65 via-void-black/25 to-transparent" />
@@ -279,7 +295,7 @@ export function HeroCarousel({ animeList, onActiveIndexChange }: HeroCarouselPro
             </div>
 
             {/* Content with Sequential Staggers */}
-            <div className="relative z-20 px-margin-mobile md:px-margin-desktop w-full h-full flex flex-col md:flex-row md:items-end md:justify-between gap-6 lg:gap-10 pt-20 pb-8 sm:pb-14 md:pb-[15svh] lg:pb-[18svh]">
+            <div className="relative z-20 px-margin-mobile md:px-margin-desktop w-full h-full flex flex-col justify-end md:flex-row md:items-end md:justify-between gap-6 lg:gap-10 pt-20 pb-8 sm:pb-14 md:pb-[15svh] lg:pb-[18svh]">
               {/* Left Column: Badges, English Title, Genres, Synopsis, CTA */}
               <div className="flex flex-col justify-end min-w-0 max-w-xl lg:max-w-2xl">
                 <div

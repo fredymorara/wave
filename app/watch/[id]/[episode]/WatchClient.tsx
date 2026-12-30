@@ -812,15 +812,17 @@ export default function WatchClient({ id, episode }: WatchClientProps) {
             <div className="grid grid-cols-2 gap-4">
               {anime.recommendations?.slice(0, 8).map((rec) => (
                 <Link key={rec.idMal || ""} href={`/anime/${rec.idMal || ""}`} className="relative aspect-3/4 bg-surface-container overflow-hidden group border border-outline-variant/30 hover:border-cyber-cyan transition-[transform,border-color] duration-200 active:scale-[0.98] block clip-corner">
-                  <Image 
-                    src={rec.coverImage?.large || rec.coverImage?.extraLarge || ""} 
-                    alt={rec.title?.english || rec.title?.romaji || ""} 
-                    fill 
-                    unoptimized
-                    sizes="(max-width: 640px) 50vw, (max-width: 1024px) 25vw, 15vw"
-                    decoding="async"
-                    className="object-cover opacity-85 group-hover:opacity-100 group-hover:scale-105 transition-[transform,opacity] duration-300 ease-out z-0"
-                  />
+                  {(rec.coverImage?.large || rec.coverImage?.extraLarge) && (
+                    <Image 
+                      src={rec.coverImage.large || rec.coverImage.extraLarge} 
+                      alt={rec.title?.english || rec.title?.romaji || ""} 
+                      fill 
+                      unoptimized
+                      sizes="(max-width: 640px) 50vw, (max-width: 1024px) 25vw, 15vw"
+                      decoding="async"
+                      className="object-cover opacity-85 group-hover:opacity-100 group-hover:scale-105 transition-[transform,opacity] duration-300 ease-out z-0"
+                    />
+                  )}
                   <div className="absolute inset-0 bg-linear-to-t from-void-black via-void-black/20 to-transparent z-0" />
                   <div className="absolute top-2 right-2 bg-void-black/80 text-neon-crimson font-label-caps text-xs px-2 py-1 border border-neon-crimson/50 clip-chip z-10">
                     {rec.averageScore ? (rec.averageScore / 10).toFixed(1) : "N/A"}

@@ -271,15 +271,20 @@ export default function AnimeClient({ id }: AnimeClientProps) {
     );
   }
 
-  const backdropSrc = artwork.backdropUrl || anime.bannerImage || anime.coverImage.extraLarge;
+  const backdropSrc =
+    artwork.backdropUrl ||
+    anime.bannerImage ||
+    anime.coverImage.extraLarge ||
+    anime.coverImage.large ||
+    "";
   const backdropSrcSet = getTmdbSrcSet(backdropSrc, "backdrop");
 
   return (
     <div className="relative min-h-screen overflow-x-clip bg-void-black">
-      <div className="relative z-10 w-full min-h-[480px] md:min-h-[560px] lg:min-h-[640px] flex items-end">
+      <div className="relative z-10 w-full min-h-120 md:min-h-140 lg:min-h-160 flex items-end">
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 top-0 -bottom-36 sm:-bottom-44 md:-bottom-56 z-0 overflow-hidden [contain:layout_style_paint]"
+          className="pointer-events-none absolute inset-x-0 top-0 -bottom-36 sm:-bottom-44 md:-bottom-56 z-0 overflow-hidden contain-[layout_style_paint]"
         >
           <div
             ref={parallaxLayerRef}
@@ -289,29 +294,30 @@ export default function AnimeClient({ id }: AnimeClientProps) {
               opacity: 0.88,
             }}
           >
-            {backdropSrcSet ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
-                src={backdropSrc}
-                srcSet={backdropSrcSet}
-                sizes="100vw"
-                alt=""
-                decoding="async"
-                fetchPriority="high"
-                className="absolute inset-0 h-full w-full object-cover object-center"
-              />
-            ) : (
-              <Image
-                src={backdropSrc}
-                alt=""
-                fill
-                unoptimized
-                sizes="100vw"
-                decoding="async"
-                className="object-cover object-center"
-                priority
-              />
-            )}
+            {backdropSrc &&
+              (backdropSrcSet ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={backdropSrc}
+                  srcSet={backdropSrcSet}
+                  sizes="100vw"
+                  alt=""
+                  decoding="async"
+                  fetchPriority="high"
+                  className="absolute inset-0 h-full w-full object-cover object-center"
+                />
+              ) : (
+                <Image
+                  src={backdropSrc}
+                  alt=""
+                  fill
+                  unoptimized
+                  sizes="100vw"
+                  decoding="async"
+                  className="object-cover object-center"
+                  priority
+                />
+              ))}
           </div>
           <div className="absolute inset-0 bg-linear-to-r from-void-black/88 via-void-black/38 to-transparent" />
           <div className="md:hidden absolute inset-0 bg-linear-to-t from-void-black/80 via-void-black/25 to-transparent" />
@@ -503,15 +509,17 @@ export default function AnimeClient({ id }: AnimeClientProps) {
                     className="flex gap-4 group hover:bg-surface-glass p-3 transition-[transform,border-color,background-color] duration-200 active:scale-[0.98] border border-outline-variant/30 hover:border-neon-crimson clip-corner bg-surface-container/30"
                   >
                     <div className="relative w-16 h-24 shrink-0 bg-surface-container overflow-hidden clip-corner">
-                      <Image
-                        src={rel.coverImage?.large || rel.coverImage?.extraLarge || ""}
-                        alt={rel.title?.english || rel.title?.romaji || ""}
-                        fill
-                        unoptimized
-                        sizes="64px"
-                        decoding="async"
-                        className="object-cover opacity-80 group-hover:opacity-100 group-hover:scale-105 transition-[transform,opacity] duration-300 ease-out"
-                      />
+                      {(rel.coverImage?.large || rel.coverImage?.extraLarge) && (
+                        <Image
+                          src={rel.coverImage.large || rel.coverImage.extraLarge}
+                          alt={rel.title?.english || rel.title?.romaji || ""}
+                          fill
+                          unoptimized
+                          sizes="64px"
+                          decoding="async"
+                          className="object-cover opacity-80 group-hover:opacity-100 group-hover:scale-105 transition-[transform,opacity] duration-300 ease-out"
+                        />
+                      )}
                     </div>
                     <div className="flex flex-col justify-center overflow-hidden">
                       <span className="text-cyber-cyan font-label-caps text-xs uppercase mb-1 tracking-widest">{rel.relationType.replace('_', ' ')}</span>
@@ -650,15 +658,17 @@ export default function AnimeClient({ id }: AnimeClientProps) {
                 href={`/anime/${rec.idMal || ""}`}
                 className="relative aspect-3/4 bg-surface-container overflow-hidden group border border-outline-variant/30 hover:border-cyber-cyan transition-[transform,border-color] duration-200 hover:-translate-y-0.5 active:scale-[0.98] block clip-corner"
               >
-                <Image
-                  src={rec.coverImage?.large || rec.coverImage?.extraLarge || ""}
-                  alt={rec.title?.english || rec.title?.romaji || ""}
-                  fill
-                  unoptimized
-                  sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 20vw"
-                  decoding="async"
-                  className="object-cover opacity-85 group-hover:opacity-100 group-hover:scale-105 transition-[transform,opacity] duration-300 ease-out z-0"
-                />
+                {(rec.coverImage?.large || rec.coverImage?.extraLarge) && (
+                  <Image
+                    src={rec.coverImage.large || rec.coverImage.extraLarge}
+                    alt={rec.title?.english || rec.title?.romaji || ""}
+                    fill
+                    unoptimized
+                    sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 20vw"
+                    decoding="async"
+                    className="object-cover opacity-85 group-hover:opacity-100 group-hover:scale-105 transition-[transform,opacity] duration-300 ease-out z-0"
+                  />
+                )}
                 <div className="absolute inset-0 bg-linear-to-t from-void-black via-void-black/20 to-transparent z-0" />
                 <div className="absolute top-2 right-2 bg-void-black/90 text-neon-crimson font-label-caps text-xs px-2 py-1 border border-neon-crimson/50 clip-chip z-10">
                   {rec.averageScore ? (rec.averageScore / 10).toFixed(1) : "N/A"}

@@ -10,7 +10,7 @@ export function RouteLoading({ message, compact = false }: RouteLoadingProps) {
     <div
       role="status"
       aria-live="polite"
-      className={`flex w-full flex-col items-center justify-center gap-6 px-4 text-center text-on-surface ${
+      className={`flex w-full flex-col items-center justify-center gap-8 px-4 text-center text-on-surface ${
         compact
           ? "min-h-64"
           : "mt-16 min-h-[calc(100dvh-4rem)] md:mt-20 md:min-h-[calc(100dvh-5rem)]"

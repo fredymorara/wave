@@ -8,6 +8,7 @@ import { Play, ChevronLeft, ChevronRight } from "lucide-react";
 
 import { useAnimeArtwork } from "@/hooks/useAnimeArtwork";
 import { AniListAnime } from "@/lib/api/anilist";
+import { getTmdbSrcSet } from "@/lib/utils/imageVariants";
 
 interface HeroSideLogoProps {
   readonly anilistId?: number | null;
@@ -41,6 +42,8 @@ function HeroSideLogo({
   return (
     <img
       src={logoUrl}
+      srcSet={getTmdbSrcSet(logoUrl, "logo")}
+      sizes="(max-width: 1024px) 200px, (max-width: 1280px) 280px, (max-width: 1536px) 360px, 440px"
       alt=""
       aria-hidden="true"
       decoding="async"

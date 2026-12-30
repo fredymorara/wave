@@ -8,6 +8,7 @@ import { useAnimeDetails } from "@/hooks/useAnime";
 import { useAnimeArtwork } from "@/hooks/useAnimeArtwork";
 import { type AniListAnime, isSafeAnime } from "@/lib/api/anilist";
 import { sanitizeAnimeHtml } from "@/lib/utils/sanitizeHtml";
+import { getTmdbSrcSet } from "@/lib/utils/imageVariants";
 import { RouteLoading } from "@/components/ui/RouteLoading";
 import { RouteLoadError } from "@/components/ui/RouteLoadError";
 import { AnimeTitleLogo } from "@/components/ui/AnimeTitleLogo";
@@ -270,6 +271,9 @@ export default function AnimeClient({ id }: AnimeClientProps) {
     );
   }
 
+  const backdropSrc = artwork.backdropUrl || anime.bannerImage || anime.coverImage.extraLarge;
+  const backdropSrcSet = getTmdbSrcSet(backdropSrc, "backdrop");
+
   return (
     <div className="relative min-h-screen overflow-x-clip bg-void-black">
       <div className="relative z-10 w-full min-h-[480px] md:min-h-[560px] lg:min-h-[640px] flex items-end">
@@ -285,16 +289,29 @@ export default function AnimeClient({ id }: AnimeClientProps) {
               opacity: 0.88,
             }}
           >
-            <Image
-              src={artwork.backdropUrl || anime.bannerImage || anime.coverImage.extraLarge}
-              alt=""
-              fill
-              unoptimized
-              sizes="100vw"
-              decoding="async"
-              className="object-cover object-center"
-              priority
-            />
+            {backdropSrcSet ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={backdropSrc}
+                srcSet={backdropSrcSet}
+                sizes="100vw"
+                alt=""
+                decoding="async"
+                fetchPriority="high"
+                className="absolute inset-0 h-full w-full object-cover object-center"
+              />
+            ) : (
+              <Image
+                src={backdropSrc}
+                alt=""
+                fill
+                unoptimized
+                sizes="100vw"
+                decoding="async"
+                className="object-cover object-center"
+                priority
+              />
+            )}
           </div>
           <div className="absolute inset-0 bg-linear-to-r from-void-black/88 via-void-black/38 to-transparent" />
           <div className="md:hidden absolute inset-0 bg-linear-to-t from-void-black/80 via-void-black/25 to-transparent" />
@@ -634,7 +651,7 @@ export default function AnimeClient({ id }: AnimeClientProps) {
                 className="relative aspect-3/4 bg-surface-container overflow-hidden group border border-outline-variant/30 hover:border-cyber-cyan transition-[transform,border-color] duration-200 hover:-translate-y-0.5 active:scale-[0.98] block clip-corner"
               >
                 <Image
-                  src={rec.coverImage?.extraLarge || ""}
+                  src={rec.coverImage?.large || rec.coverImage?.extraLarge || ""}
                   alt={rec.title?.english || rec.title?.romaji || ""}
                   fill
                   unoptimized

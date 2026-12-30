@@ -53,7 +53,7 @@ export default function HomeClient({ initialHeroAnime = [] }: HomeClientProps) {
   const renderRecentCard = (anime: (typeof recentEpisodes)[number], idx: number) => (
     <Link key={`recent-${anime.idMal || anime.id}-${idx}`} href={`/anime/${anime.idMal || anime.id}`} className="relative aspect-3/4 bg-surface-container rounded-none overflow-hidden group border border-outline-variant/25 hover:border-cyber-cyan transition-[transform,border-color] duration-200 active:scale-[0.98] block clip-corner">
       <Image
-        src={anime.coverImage.extraLarge}
+        src={anime.coverImage.large || anime.coverImage.extraLarge}
         alt={anime.title.english || anime.title.romaji || ""}
         fill
         unoptimized
@@ -231,7 +231,7 @@ export default function HomeClient({ initialHeroAnime = [] }: HomeClientProps) {
               : trendingAnime?.map((anime, idx) => (
               <Link key={`trending-${anime.idMal || anime.id}-${idx}`} href={`/anime/${anime.idMal || anime.id}`} className="relative shrink-0 w-50 md:w-62.5 aspect-2/3 bg-surface-container rounded-none overflow-hidden group snap-start border border-outline-variant/25 hover:border-neon-crimson transition-[transform,border-color] duration-200 active:scale-[0.98] block clip-corner">
                 <Image 
-                  src={anime.coverImage.extraLarge} 
+                  src={anime.coverImage.large || anime.coverImage.extraLarge} 
                   alt={anime.title.english || anime.title.romaji || ""} 
                   fill 
                   unoptimized
@@ -381,7 +381,7 @@ export default function HomeClient({ initialHeroAnime = [] }: HomeClientProps) {
                 {topThisWeek.slice(1, 9).map((anime, idx) => (
                   <Link key={`top-${anime.idMal || anime.id}-${idx}`} href={`/anime/${anime.idMal || anime.id}`} className="relative aspect-4/3 bg-surface-container overflow-hidden group border border-outline-variant/25 hover:border-neon-crimson transition-[transform,border-color] duration-200 active:scale-[0.98] block clip-corner">
                     <Image 
-                      src={anime.coverImage.extraLarge} 
+                      src={anime.coverImage.large || anime.coverImage.extraLarge} 
                       alt={anime.title.english || anime.title.romaji || ""} 
                       fill 
                       unoptimized

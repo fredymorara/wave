@@ -331,7 +331,7 @@ export default function SearchClient() {
                 className="relative aspect-3/4 bg-surface-container overflow-hidden group border border-outline-variant/30 hover:border-neon-crimson hover:shadow-[0_0_15px_rgba(255,0,60,0.25)] transition-[transform,border-color] duration-200 active:scale-[0.98] block clip-corner [content-visibility:auto] [contain-intrinsic-size:auto_320px]"
               >
                 <Image
-                  src={anime.coverImage.extraLarge || anime.coverImage.large}
+                  src={anime.coverImage.large || anime.coverImage.extraLarge}
                   alt={anime.title.english || anime.title.romaji || ""}
                   fill
                   unoptimized

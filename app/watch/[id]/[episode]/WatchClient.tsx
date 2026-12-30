@@ -446,7 +446,7 @@ export default function WatchClient({ id, episode }: WatchClientProps) {
       addToHistory({
         mal_id: id,
         title: anime.title.english || anime.title.romaji || "Anime",
-        image_url: anime.coverImage.extraLarge || anime.coverImage.large,
+        image_url: anime.coverImage.large || anime.coverImage.extraLarge,
         episode,
         max_episodes: maxEps,
         status: anime.status || undefined,
@@ -771,7 +771,7 @@ export default function WatchClient({ id, episode }: WatchClientProps) {
               <div className="flex gap-4 items-start">
                 <div className="relative w-24 h-36 shrink-0 border border-outline-variant/30 shadow-[0_0_15px_rgba(255,0,60,0.2)]">
                   <Image 
-                    src={anime.coverImage?.extraLarge || anime.coverImage?.large}
+                    src={anime.coverImage?.large || anime.coverImage?.extraLarge}
                     alt={titleStr || ""}
                     fill
                     unoptimized
@@ -813,7 +813,7 @@ export default function WatchClient({ id, episode }: WatchClientProps) {
               {anime.recommendations?.slice(0, 8).map((rec) => (
                 <Link key={rec.idMal || ""} href={`/anime/${rec.idMal || ""}`} className="relative aspect-3/4 bg-surface-container overflow-hidden group border border-outline-variant/30 hover:border-cyber-cyan transition-[transform,border-color] duration-200 active:scale-[0.98] block clip-corner">
                   <Image 
-                    src={rec.coverImage?.extraLarge || rec.coverImage?.large || ""} 
+                    src={rec.coverImage?.large || rec.coverImage?.extraLarge || ""} 
                     alt={rec.title?.english || rec.title?.romaji || ""} 
                     fill 
                     unoptimized

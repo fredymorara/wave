@@ -32,7 +32,7 @@ export function ProfileAnimeCard({ animeId, dateAdded, anime: prefetchedAnime }:
     <div className="relative aspect-3/4 bg-surface-container overflow-hidden group border border-outline-variant/30 hover:border-cyber-cyan transition-[transform,border-color] duration-200 hover:-translate-y-0.5 active:scale-[0.98] block clip-corner">
       <Link href={`/anime/${animeId}`} className="absolute inset-0 z-0">
         <Image 
-          src={anime.coverImage?.extraLarge || anime.coverImage?.large || ""} 
+          src={anime.coverImage?.large || anime.coverImage?.extraLarge || ""} 
           alt={anime.title?.english || anime.title?.romaji || "Anime"} 
           fill 
           unoptimized

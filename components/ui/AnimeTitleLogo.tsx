@@ -3,6 +3,7 @@
 
 import { useState } from "react";
 import { useAnimeArtwork } from "@/hooks/useAnimeArtwork";
+import { getTmdbSrcSet } from "@/lib/utils/imageVariants";
 
 interface AnimeTitleLogoProps {
   readonly anilistId?: number | null;
@@ -26,6 +27,12 @@ const RESERVE_CLASSES: Record<"hero" | "details" | "watch", string> = {
   hero: "min-h-[clamp(6.5rem,18vw,13rem)]",
   details: "min-h-14 sm:min-h-20 md:min-h-28",
   watch: "min-h-10 sm:min-h-14",
+};
+
+const LOGO_SIZES: Record<"hero" | "details" | "watch", string> = {
+  hero: "(max-width: 640px) 85vw, 620px",
+  details: "(max-width: 640px) 220px, (max-width: 768px) 360px, 480px",
+  watch: "(max-width: 640px) 200px, (max-width: 768px) 320px, 400px",
 };
 
 export function AnimeTitleLogo({
@@ -65,6 +72,8 @@ export function AnimeTitleLogo({
         <>
           <img
             src={logoUrl}
+            srcSet={getTmdbSrcSet(logoUrl, "logo")}
+            sizes={LOGO_SIZES[size]}
             alt={title}
             decoding="async"
             onError={() => setFailedUrl(logoUrl)}

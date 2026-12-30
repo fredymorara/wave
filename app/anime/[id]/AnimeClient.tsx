@@ -111,6 +111,7 @@ export default function AnimeClient({ id }: AnimeClientProps) {
   const [episodeChunk, setEpisodeChunk] = useState(0);
   const [language, setLanguage] = useState<"sub" | "dub">("sub");
   const [counts, setCounts] = useState<{ is_sub: number | null, is_dub: number | null } | null>(null);
+  const [expandedFranchiseId, setExpandedFranchiseId] = useState<string | null>(null);
   const mounted = useMounted();
   const parallaxLayerRef = useRef<HTMLDivElement>(null);
   const hasAnime = Boolean(anime);
@@ -239,6 +240,15 @@ export default function AnimeClient({ id }: AnimeClientProps) {
   );
   const dubAvailabilityUnknown = counts !== null && counts.is_dub === null;
   const dubUnavailable = counts !== null && typeof counts.is_dub === "number" && counts.is_dub <= 0;
+
+  const allRelations = useMemo(() => anime?.relations ?? [], [anime?.relations]);
+  const mainRelations = useMemo(
+    () => allRelations.filter((rel) => rel.relationType === "PREQUEL" || rel.relationType === "SEQUEL"),
+    [allRelations]
+  );
+  const hasExtraRelations = allRelations.length > mainRelations.length;
+  const showAllFranchise = expandedFranchiseId === id;
+  const visibleRelations = showAllFranchise ? allRelations : mainRelations;
 
   if (isAnimeLoading && !anime) {
     return <RouteLoading message="Loading anime details..." />;
@@ -410,36 +420,92 @@ export default function AnimeClient({ id }: AnimeClientProps) {
 
       <div className="relative z-20 w-full">
 
-        {anime.relations && anime.relations.length > 0 && (
+        {allRelations.length > 0 && (
           <section className="px-margin-mobile md:px-margin-desktop py-8 border-b border-outline-variant/20">
-            <div className="flex items-center justify-between border-b border-outline-variant pb-4 mb-6">
-              <h2 className="font-headline-xl text-xl text-on-surface tracking-wider">FRANCHISE</h2>
-            </div>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 pb-4">
-              {anime.relations.map((rel) => (
-                <Link key={rel.idMal} href={`/anime/${rel.idMal}`} className="flex gap-4 group hover:bg-surface-glass p-3 transition-colors border border-outline-variant/30 hover:border-neon-crimson clip-corner bg-surface-container/30">
-                  <div className="relative w-16 h-24 shrink-0 bg-surface-container overflow-hidden clip-corner">
-                    <Image
-                      src={rel.coverImage?.large || rel.coverImage?.extraLarge || ""}
-                      alt={rel.title?.english || rel.title?.romaji || ""}
-                      fill
-                      sizes="64px"
-                      decoding="async"
-                      className="object-cover opacity-80 group-hover:opacity-100 group-hover:scale-105 transition-[transform,opacity] duration-300 ease-out"
-                    />
+            <div className={`flex flex-wrap items-center justify-between gap-4 border-b border-outline-variant pb-4 ${visibleRelations.length > 0 ? "mb-6" : ""}`}>
+              <h2 className="font-headline-xl text-xl text-on-surface tracking-wider">
+                FRANCHISE{" "}
+                <span className="text-neon-crimson font-label-caps text-xs align-top">
+                  {visibleRelations.length > 0 ? visibleRelations.length : allRelations.length}
+                </span>
+              </h2>
+
+              {hasExtraRelations && (
+                mainRelations.length > 0 ? (
+                  <div className="flex items-center gap-1.5 bg-surface-container px-1.5 py-1 clip-chip border border-outline-variant/30">
+                    <button
+                      type="button"
+                      aria-pressed={!showAllFranchise}
+                      onClick={() => setExpandedFranchiseId(null)}
+                      className={`font-label-caps text-xs px-3 py-1.5 transition-[transform,background-color,color] duration-200 active:scale-95 cursor-pointer clip-chip ${
+                        !showAllFranchise
+                          ? "bg-neon-crimson text-void-black font-bold shadow-[0_0_10px_rgba(255,0,60,0.5)]"
+                          : "bg-surface-container-low text-on-surface-variant hover:bg-surface-glass hover:text-white"
+                      }`}
+                    >
+                      MAIN ({mainRelations.length})
+                    </button>
+                    <button
+                      type="button"
+                      aria-pressed={showAllFranchise}
+                      onClick={() => setExpandedFranchiseId(id)}
+                      className={`font-label-caps text-xs px-3 py-1.5 transition-[transform,background-color,color] duration-200 active:scale-95 cursor-pointer clip-chip ${
+                        showAllFranchise
+                          ? "bg-neon-crimson text-void-black font-bold shadow-[0_0_10px_rgba(255,0,60,0.5)]"
+                          : "bg-surface-container-low text-on-surface-variant hover:bg-surface-glass hover:text-white"
+                      }`}
+                    >
+                      ALL ({allRelations.length})
+                    </button>
                   </div>
-                  <div className="flex flex-col justify-center overflow-hidden">
-                    <span className="text-cyber-cyan font-label-caps text-xs uppercase mb-1 tracking-widest">{rel.relationType.replace('_', ' ')}</span>
-                    <h3 className="font-headline-md text-sm text-on-surface line-clamp-2 group-hover:text-neon-crimson transition-colors">
-                      {rel.title?.english || rel.title?.romaji}
-                    </h3>
-                    <span className="text-on-surface-variant font-label-caps text-xs mt-2">
-                      {rel.format || 'TV'} &bull; {rel.seasonYear || rel.startDate?.year || 'N/A'}
-                    </span>
-                  </div>
-                </Link>
-              ))}
+                ) : (
+                  <button
+                    type="button"
+                    aria-pressed={showAllFranchise}
+                    onClick={() => setExpandedFranchiseId(showAllFranchise ? null : id)}
+                    className={`font-label-caps text-xs px-3 py-1.5 transition-[transform,background-color,color] duration-200 active:scale-95 cursor-pointer clip-chip ${
+                      showAllFranchise
+                        ? "bg-neon-crimson text-void-black font-bold shadow-[0_0_10px_rgba(255,0,60,0.5)]"
+                        : "bg-surface-container-low text-on-surface-variant hover:bg-surface-glass hover:text-white border border-outline-variant/30"
+                    }`}
+                  >
+                    {showAllFranchise ? `HIDE (${allRelations.length})` : `SHOW ALL (${allRelations.length})`}
+                  </button>
+                )
+              )}
             </div>
+
+            {visibleRelations.length > 0 && (
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 pb-4">
+                {visibleRelations.map((rel, idx) => (
+                  <Link
+                    key={`${rel.idMal || rel.id}-${rel.relationType}-${idx}`}
+                    href={`/anime/${rel.idMal}`}
+                    className="flex gap-4 group hover:bg-surface-glass p-3 transition-[transform,border-color,background-color] duration-200 active:scale-[0.98] border border-outline-variant/30 hover:border-neon-crimson clip-corner bg-surface-container/30"
+                  >
+                    <div className="relative w-16 h-24 shrink-0 bg-surface-container overflow-hidden clip-corner">
+                      <Image
+                        src={rel.coverImage?.large || rel.coverImage?.extraLarge || ""}
+                        alt={rel.title?.english || rel.title?.romaji || ""}
+                        fill
+                        sizes="64px"
+                        decoding="async"
+                        className="object-cover opacity-80 group-hover:opacity-100 group-hover:scale-105 transition-[transform,opacity] duration-300 ease-out"
+                      />
+                    </div>
+                    <div className="flex flex-col justify-center overflow-hidden">
+                      <span className="text-cyber-cyan font-label-caps text-xs uppercase mb-1 tracking-widest">{rel.relationType.replace('_', ' ')}</span>
+                      <h3 className="font-headline-md text-sm text-on-surface line-clamp-2 group-hover:text-neon-crimson transition-colors">
+                        {rel.title?.english || rel.title?.romaji}
+                      </h3>
+                      <span className="text-on-surface-variant font-label-caps text-xs mt-2">
+                        {rel.format || 'TV'} &bull; {rel.seasonYear || rel.startDate?.year || 'N/A'}
+                      </span>
+                    </div>
+                  </Link>
+                ))}
+              </div>
+            )}
           </section>
         )}
       </div>

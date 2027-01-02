@@ -166,7 +166,7 @@ export default function ScheduleClient() {
               </h2>
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-gutter">
                 {group.items.map((anime, idx) => (
-                  <Link key={`sched-${group.label}-${anime.idMal || anime.id}-${idx}`} href={`/anime/${anime.idMal}`} className={`relative flex flex-row gap-4 bg-surface-container p-3 overflow-hidden group border border-outline-variant/20 transition-[transform,border-color] duration-200 active:scale-[0.98] clip-corner ${theme.hoverBorder}`}>
+                  <Link key={`sched-${group.label}-${anime.idMal || anime.id}-${idx}`} href={`/anime/${anime.idMal}`} className={`relative flex flex-row gap-3 md:gap-4 bg-surface-container p-2.5 md:p-3 overflow-hidden group border border-outline-variant/20 transition-[transform,border-color] duration-200 active:scale-[0.98] clip-corner ${theme.hoverBorder}`}>
                     <div className="relative w-20 md:w-24 aspect-3/4 shrink-0 bg-void-black">
                       <Image 
                         src={anime.coverImage.large || anime.coverImage.extraLarge} 
@@ -214,9 +214,9 @@ export default function ScheduleClient() {
   }
 
   return (
-    <div className="flex-1 min-h-screen pt-30 px-margin-mobile md:px-margin-desktop bg-void-black pb-12">
+    <div className="flex-1 min-h-screen pt-20 md:pt-30 px-margin-mobile md:px-margin-desktop bg-void-black pb-12">
       <div className="mb-stack-lg border-b border-outline-variant/20 pb-4">
-        <h1 className="flex items-center gap-3 font-headline-xl text-3xl text-on-surface">
+        <h1 className="flex items-center gap-3 font-headline-xl text-2xl md:text-3xl text-on-surface">
           <CalendarClock className="w-8 h-8 text-cyber-cyan" />
           Airing <span className="text-cyber-cyan">Schedule</span>
         </h1>

@@ -3,7 +3,7 @@ import { WaveLogo } from "@/components/ui/WaveLogo";
 
 export function Footer() {
   return (
-    <footer className="bg-void-black border-t border-outline-variant/40 mt-auto z-10 relative">
+    <footer className="bg-void-black border-t border-outline-variant/40 mt-auto z-10 relative pb-20 xl:pb-0">
       <div className="px-margin-mobile md:px-margin-desktop py-8 flex flex-col lg:flex-row items-center justify-between gap-6">
         <Link
           href="/"

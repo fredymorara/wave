@@ -3,7 +3,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { useRouter, usePathname } from "next/navigation";
-import { Search, Bell, Menu, X, Loader2, User as UserIcon } from "lucide-react";
+import { Search, Bell, Loader2, User as UserIcon } from "lucide-react";
 import { useState, useRef, useEffect, useSyncExternalStore } from "react";
 import { useDebounce } from "@/hooks/useDebounce";
 import { useSearchAnime } from "@/hooks/useAnime";
@@ -31,7 +31,6 @@ export function Navbar() {
   const pathname = usePathname();
   const [query, setQuery] = useState("");
   const [isFocused, setIsFocused] = useState(false);
-  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isMobileSearchOpen, setIsMobileSearchOpen] = useState(false);
   const [isProfileMenuOpen, setIsProfileMenuOpen] = useState(false);
   const debouncedQuery = useDebounce(query, 500);
@@ -48,7 +47,7 @@ export function Navbar() {
     getScrolledSnapshot,
     getScrolledServerSnapshot
   );
-  const isTransparentNav = isHeroPage && !isScrolled && !isMobileMenuOpen && !isMobileSearchOpen && !isFocused;
+  const isTransparentNav = isHeroPage && !isScrolled && !isMobileSearchOpen && !isFocused;
 
   // Close dropdown when clicking outside
   useEffect(() => {
@@ -63,7 +62,6 @@ export function Navbar() {
 
   // Close menus on scroll (only attach listener while a menu is actually open)
   const hasOpenMenu =
-    isMobileMenuOpen ||
     isProfileMenuOpen ||
     isFocused ||
     isMobileSearchOpen ||
@@ -73,7 +71,6 @@ export function Navbar() {
     if (!hasOpenMenu) return;
 
     const handleScroll = () => {
-      if (isMobileMenuOpen) setIsMobileMenuOpen(false);
       if (isProfileMenuOpen) setIsProfileMenuOpen(false);
       if (isFocused) setIsFocused(false);
       if (isMobileSearchOpen) setIsMobileSearchOpen(false);
@@ -82,18 +79,7 @@ export function Navbar() {
 
     window.addEventListener("scroll", handleScroll, { passive: true });
     return () => window.removeEventListener("scroll", handleScroll);
-  }, [hasOpenMenu, isMobileMenuOpen, isProfileMenuOpen, isFocused, isMobileSearchOpen, isNotificationPanelOpen]);
-
-  useEffect(() => {
-    if (!isMobileMenuOpen) return;
-
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setIsMobileMenuOpen(false);
-    };
-
-    document.addEventListener("keydown", handleKeyDown);
-    return () => document.removeEventListener("keydown", handleKeyDown);
-  }, [isMobileMenuOpen]);
+  }, [hasOpenMenu, isProfileMenuOpen, isFocused, isMobileSearchOpen, isNotificationPanelOpen]);
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
@@ -183,7 +169,7 @@ export function Navbar() {
                 onChange={(e) => setQuery(e.target.value)}
                 onFocus={() => setIsFocused(true)}
                 placeholder="Search anime..."
-                className="bg-transparent border-none focus-visible:outline-none text-on-surface font-label-caps text-label-caps w-full py-2 px-2 placeholder:text-on-surface-variant"
+                className="bg-transparent border-none outline-none focus:outline-none focus-visible:outline-none text-on-surface font-label-caps text-label-caps w-full py-2 px-2 placeholder:text-on-surface-variant"
               />
             </form>
             
@@ -247,10 +233,9 @@ export function Navbar() {
             aria-label={isMobileSearchOpen ? "Close search" : "Open search"}
             aria-expanded={isMobileSearchOpen}
             aria-controls="mobile-search-panel"
-            className="xl:hidden text-on-surface-variant hover:text-cyber-cyan transition-colors p-2 nav-glow"
+            className="xl:hidden text-on-surface-variant hover:text-cyber-cyan transition-[transform,color] duration-150 active:scale-95 p-2 nav-glow"
             onClick={() => {
               setIsMobileSearchOpen(!isMobileSearchOpen);
-              setIsMobileMenuOpen(false);
               setIsNotificationPanelOpen(false);
             }}
           >
@@ -265,10 +250,9 @@ export function Navbar() {
               aria-expanded={isNotificationPanelOpen}
               onClick={() => {
                 setIsNotificationPanelOpen(!isNotificationPanelOpen);
-                setIsMobileMenuOpen(false);
                 setIsMobileSearchOpen(false);
               }}
-              className="text-on-surface-variant hover:text-cyber-cyan transition-colors p-2 nav-glow relative"
+              className="text-on-surface-variant hover:text-cyber-cyan transition-[transform,color] duration-150 active:scale-95 p-2 nav-glow relative"
             >
               <Bell className="w-5 h-5" />
               {unreadCount > 0 && (
@@ -280,21 +264,27 @@ export function Navbar() {
             )}
           </div>
           
-          {/* Mobile Menu Toggle */}
-          <button 
-            type="button"
-            aria-label={isMobileMenuOpen ? "Close navigation menu" : "Open navigation menu"}
-            aria-expanded={isMobileMenuOpen}
-            aria-controls="mobile-navigation-menu"
-            className={`xl:hidden flex items-center justify-center w-10 h-10 transition-[transform,background-color,border-color,color] duration-200 active:scale-95 clip-corner ${isMobileMenuOpen ? 'bg-neon-crimson text-void-black shadow-[0_0_15px_rgba(255,0,60,0.5)]' : 'bg-surface-glass border border-outline-variant/30 text-on-surface hover:border-neon-crimson hover:text-neon-crimson'}`}
-            onClick={() => {
-              setIsMobileMenuOpen(!isMobileMenuOpen);
-              setIsMobileSearchOpen(false);
-              setIsNotificationPanelOpen(false);
-            }}
-          >
-            {isMobileMenuOpen ? <X className="w-5 h-5 animate-in spin-in-90 duration-300" /> : <Menu className="w-5 h-5 animate-in spin-in-[-90deg] duration-300" />}
-          </button>
+          {/* Mobile Compact Profile / Login */}
+          {isPending ? (
+            <div className="xl:hidden w-8 h-8 bg-surface-container animate-pulse clip-chip" />
+          ) : session ? (
+            <Link
+              href="/profile"
+              aria-label="Profile and watchlist"
+              className="xl:hidden w-8 h-8 bg-cyber-cyan text-void-black font-headline-lg font-bold text-xs flex items-center justify-center uppercase clip-chip transition-transform active:scale-95"
+            >
+              {session.user.name.charAt(0)}
+            </Link>
+          ) : (
+            <button
+              type="button"
+              aria-label="Log in"
+              onClick={() => openModal("login")}
+              className="xl:hidden flex items-center justify-center w-8 h-8 bg-neon-crimson/10 border border-neon-crimson text-neon-crimson clip-chip transition-[transform,background-color,color] duration-150 active:scale-95 hover:bg-neon-crimson hover:text-void-black"
+            >
+              <UserIcon className="w-4 h-4" />
+            </button>
+          )}
 
           <div className="relative hidden xl:block">
             <button 
@@ -355,108 +345,6 @@ export function Navbar() {
         </div>
       </div>
 
-      {/* Mobile Navigation Menu */}
-      {isMobileMenuOpen && (
-        <div
-          id="mobile-navigation-menu"
-          aria-label="Mobile navigation"
-          className="xl:hidden absolute top-full left-0 flex h-[calc(100dvh_-_57px)] max-h-[calc(100dvh_-_57px)] w-full flex-col overflow-y-auto overscroll-contain border-b border-neon-crimson/50 bg-void-black shadow-[0_20px_40px_rgba(255,0,60,0.15)] z-40 animate-in slide-in-from-top-2 duration-300"
-        >
-          <div className="box-border flex h-full min-h-0 flex-1 flex-col p-margin-mobile">
-            <div className="flex flex-1 flex-col justify-center gap-5">
-            <Link
-              href="/"
-              onClick={() => setIsMobileMenuOpen(false)}
-              className={`flex min-h-12 items-center justify-center px-4 py-2 font-headline-lg text-2xl font-semibold uppercase transition-colors ${pathname === "/" ? "text-white" : "text-on-surface-variant hover:text-cyber-cyan"}`}
-            >
-              Home
-            </Link>
-            <Link
-              href="/schedule"
-              onClick={() => setIsMobileMenuOpen(false)}
-              className={`flex min-h-12 items-center justify-center px-4 py-2 font-headline-lg text-2xl font-semibold uppercase transition-colors ${pathname === "/schedule" ? "text-white" : "text-on-surface-variant hover:text-cyber-cyan"}`}
-            >
-              Schedule
-            </Link>
-            <Link
-              href="/search"
-              onClick={() => setIsMobileMenuOpen(false)}
-              className={`flex min-h-12 items-center justify-center px-4 py-2 font-headline-lg text-2xl font-semibold uppercase transition-colors ${pathname === "/search" ? "text-white" : "text-on-surface-variant hover:text-cyber-cyan"}`}
-            >
-              Library
-            </Link>
-            <Link
-              href="/continue-watching"
-              onClick={() => setIsMobileMenuOpen(false)}
-              className={`flex min-h-12 items-center justify-center px-4 py-2 font-headline-lg text-2xl font-semibold uppercase transition-colors ${pathname === "/continue-watching" ? "text-white" : "text-on-surface-variant hover:text-cyber-cyan"}`}
-            >
-              Recents
-            </Link>
-            <a
-              href="https://flicmovies.me"
-              target="_blank"
-              rel="noopener noreferrer"
-              onClick={() => setIsMobileMenuOpen(false)}
-              className="flex min-h-12 items-center justify-center px-4 py-2 font-headline-lg text-2xl font-semibold uppercase text-on-surface-variant hover:text-cyber-cyan transition-colors"
-            >
-              Movies & TV Shows
-            </a>
-            <a
-              href="https://sports.flicmovies.me"
-              target="_blank"
-              rel="noopener noreferrer"
-              onClick={() => setIsMobileMenuOpen(false)}
-              className="flex min-h-12 items-center justify-center px-4 py-2 font-headline-lg text-2xl font-semibold uppercase text-on-surface-variant hover:text-cyber-cyan transition-colors"
-            >
-              Sports
-            </a>
-            </div>
-          </div>
-          
-          {/* Mobile Auth */}
-          <div className="mt-auto border-t border-neon-crimson/30 p-margin-mobile">
-            {isPending ? (
-              <div className="w-full h-10 bg-surface-container animate-pulse clip-chip" />
-            ) : session ? (
-              <div className="flex flex-col gap-2">
-                <div className="flex items-center gap-3 mb-2">
-                  <div className="w-8 h-8 bg-cyber-cyan text-void-black font-headline-lg font-bold flex items-center justify-center uppercase clip-chip">
-                    {session.user.name.charAt(0)}
-                  </div>
-                  <div>
-                    <p className="font-headline-lg text-sm text-on-surface truncate">{session.user.name}</p>
-                    <p className="font-label-caps text-xs text-on-surface-variant truncate">{session.user.email}</p>
-                  </div>
-                </div>
-                <Link 
-                  href="/profile" 
-                  onClick={() => setIsMobileMenuOpen(false)}
-                  className="w-full py-3 bg-surface-glass border border-neon-crimson shadow-[0_0_15px_rgba(255,0,60,0.5)] text-center font-label-caps text-xs clip-chip text-white hover:bg-neon-crimson hover:text-void-black transition-[transform,background-color,color] duration-200 active:scale-[0.98]"
-                >
-                  PROFILE & WATCHLIST
-                </Link>
-                <button 
-                  onClick={() => { signOut(); setIsMobileMenuOpen(false); }}
-                  className="w-full py-3 bg-neon-crimson/10 border border-neon-crimson/30 text-center font-label-caps text-xs clip-chip text-neon-crimson transition-transform active:scale-[0.98]"
-                >
-                  LOG OUT
-                </button>
-              </div>
-            ) : (
-              <button 
-                onClick={() => {
-                  setIsMobileMenuOpen(false);
-                  openModal('login');
-                }}
-                className="w-full py-3 bg-neon-crimson text-void-black font-headline-lg font-bold uppercase text-sm clip-chip flex justify-center items-center gap-2 transition-transform active:scale-[0.98]"
-              >
-                <UserIcon className="w-4 h-4" /> LOG IN
-              </button>
-            )}
-          </div>
-        </div>
-      )}
-
       {/* Mobile Search Bar Overlay */}
       {isMobileSearchOpen && (
         <div id="mobile-search-panel" className="xl:hidden absolute top-full left-0 w-full border-b border-neon-crimson/30 bg-void-black px-margin-mobile py-3 z-40">
@@ -471,7 +359,7 @@ export function Navbar() {
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search anime..."
-              className="bg-transparent border-none focus-visible:outline-none text-on-surface font-label-caps text-base sm:text-label-caps w-full py-3 px-3 placeholder:text-on-surface-variant"
+              className="bg-transparent border-none outline-none focus:outline-none focus-visible:outline-none text-on-surface font-label-caps text-base sm:text-label-caps w-full py-3 px-3 placeholder:text-on-surface-variant"
               autoFocus
             />
             <button

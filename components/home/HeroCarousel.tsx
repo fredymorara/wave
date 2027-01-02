@@ -226,7 +226,7 @@ export function HeroCarousel({ animeList, onActiveIndexChange }: HeroCarouselPro
   return (
     <div 
       ref={heroRef}
-      className="relative z-10 w-full h-[72svh] sm:h-[78svh] md:h-[84svh] lg:h-[94svh] min-h-[480px] sm:min-h-[540px] max-h-[1040px] overflow-hidden group"
+      className="relative z-10 w-full h-[64svh] sm:h-[78svh] md:h-[84svh] lg:h-[94svh] min-h-[420px] sm:min-h-[540px] max-h-[1040px] overflow-hidden group"
       onMouseEnter={() => setIsPaused(true)}
       onMouseLeave={() => setIsPaused(false)}
       onFocus={() => setIsPaused(true)}

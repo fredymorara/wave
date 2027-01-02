@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Space_Grotesk, Outfit, JetBrains_Mono } from "next/font/google";
 import { Navbar } from "@/components/layout/Navbar";
+import { MobileBottomNav } from "@/components/layout/MobileBottomNav";
 import { Footer } from "@/components/layout/Footer";
 import { QueryProvider } from "@/components/providers/QueryProvider";
 import { AuthModal } from "@/components/auth/AuthModal";
@@ -149,6 +150,7 @@ export default function RootLayout({
           <ProgressSyncProvider />
           <main className="flex-1">{children}</main>
           <Footer />
+          <MobileBottomNav />
         </QueryProvider>
       </body>
     </html>

@@ -140,11 +140,11 @@ export default function SearchClient() {
   };
 
   return (
-    <div className="flex-1 min-h-screen pt-30 px-margin-mobile md:px-margin-desktop bg-void-black pb-12">
+    <div className="flex-1 min-h-screen pt-20 md:pt-30 px-margin-mobile md:px-margin-desktop bg-void-black pb-12">
       {/* Header & Result Counter */}
       <div className="mb-stack-lg border-b border-outline-variant/20 pb-4">
         <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-2">
-          <h1 className="font-headline-xl text-3xl text-on-surface">
+          <h1 className="font-headline-xl text-2xl md:text-3xl text-on-surface">
             {urlQuery ? (
               <>
                 Search Results for{" "}
@@ -198,7 +198,7 @@ export default function SearchClient() {
       <QuickGenreBar selectedGenre={genre} onSelectGenre={handleSelectGenre} />
 
       {/* Advanced Filter Dropdowns */}
-      <div className="flex flex-wrap gap-3 mb-stack-md">
+      <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:gap-3 mb-stack-md">
         <select
           aria-label="Filter by year"
           value={year}
@@ -255,7 +255,7 @@ export default function SearchClient() {
           aria-label="Sort anime"
           value={sort}
           onChange={(e) => updateParams({ sort: e.target.value })}
-          className="bg-surface-container text-on-surface border border-outline-variant/40 px-3 py-2.5 font-label-caps text-xs clip-chip outline-none focus:border-neon-crimson hover:border-cyber-cyan transition-colors min-h-11 cursor-pointer md:ml-auto"
+          className="col-span-2 sm:col-span-1 bg-surface-container text-on-surface border border-outline-variant/40 px-3 py-2.5 font-label-caps text-xs clip-chip outline-none focus:border-neon-crimson hover:border-cyber-cyan transition-colors min-h-11 cursor-pointer md:ml-auto"
         >
           <option value="SEARCH_MATCH">Sort: Best Match</option>
           <option value="TRENDING_DESC">Sort: Trending</option>

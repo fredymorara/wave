@@ -119,7 +119,7 @@ export default function HomeClient({ initialHeroAnime = [] }: HomeClientProps) {
         {mounted && historyItems.length > 0 && (
           <section className="px-margin-mobile md:px-margin-desktop">
             <div className="flex justify-between items-center mb-stack-lg">
-              <h2 className="font-headline-xl text-headline-xl text-on-surface uppercase border-l-4 border-cyber-cyan pl-3 flex items-center gap-2">
+              <h2 className="font-headline-xl text-xl md:text-headline-xl text-on-surface uppercase border-l-4 border-cyber-cyan pl-3 flex items-center gap-2">
                 Continue Watching
               </h2>
               <Link
@@ -196,10 +196,10 @@ export default function HomeClient({ initialHeroAnime = [] }: HomeClientProps) {
         {/* Trending Now Row */}
         <section className="px-margin-mobile md:px-margin-desktop border-b border-outline-variant/10 pb-12 relative group/section">
           <div className="flex justify-between items-end mb-stack-lg">
-            <h2 className="font-headline-xl text-headline-xl text-on-surface uppercase border-l-4 border-neon-crimson pl-3">
+            <h2 className="font-headline-xl text-xl md:text-headline-xl text-on-surface uppercase border-l-4 border-neon-crimson pl-3">
               Trending Now
             </h2>
-            <div className="flex gap-2">
+            <div className="hidden md:flex gap-2">
               <button 
                 type="button"
                 onClick={() => scroll(trendingRef, 'left')}
@@ -225,17 +225,17 @@ export default function HomeClient({ initialHeroAnime = [] }: HomeClientProps) {
                   <div
                     key={`trending-skel-${idx}`}
                     aria-hidden="true"
-                    className="relative shrink-0 w-50 md:w-62.5 aspect-2/3 bg-surface-container border border-outline-variant/20 clip-corner animate-pulse"
+                    className="relative shrink-0 w-36 sm:w-44 md:w-62.5 aspect-2/3 bg-surface-container border border-outline-variant/20 clip-corner animate-pulse"
                   />
                 ))
               : trendingAnime?.map((anime, idx) => (
-              <Link key={`trending-${anime.idMal || anime.id}-${idx}`} href={`/anime/${anime.idMal || anime.id}`} className="relative shrink-0 w-50 md:w-62.5 aspect-2/3 bg-surface-container rounded-none overflow-hidden group snap-start border border-outline-variant/25 hover:border-neon-crimson transition-[transform,border-color] duration-200 active:scale-[0.98] block clip-corner">
+              <Link key={`trending-${anime.idMal || anime.id}-${idx}`} href={`/anime/${anime.idMal || anime.id}`} className="relative shrink-0 w-36 sm:w-44 md:w-62.5 aspect-2/3 bg-surface-container rounded-none overflow-hidden group snap-start border border-outline-variant/25 hover:border-neon-crimson transition-[transform,border-color] duration-200 active:scale-[0.98] block clip-corner">
                 <Image 
                   src={anime.coverImage.large || anime.coverImage.extraLarge} 
                   alt={anime.title.english || anime.title.romaji || ""} 
                   fill 
                   unoptimized
-                  sizes="(max-width: 768px) 200px, 250px"
+                  sizes="(max-width: 640px) 144px, (max-width: 768px) 176px, 250px"
                   decoding="async"
                   loading={idx === 0 ? "eager" : "lazy"}
                   className="absolute inset-0 object-cover group-hover:scale-[1.03] transition-transform duration-300 ease-out z-0"
@@ -270,8 +270,8 @@ export default function HomeClient({ initialHeroAnime = [] }: HomeClientProps) {
         {(!loadSchedule || isSchedulePending || (scheduleAnime && scheduleAnime.length > 0)) && (
           <section ref={scheduleSectionRef} className="px-margin-mobile md:px-margin-desktop border-b border-outline-variant/10 pb-12 relative group/section [content-visibility:auto] [contain-intrinsic-size:auto_220px]">
             <div className="flex justify-between items-end mb-stack-lg gap-4">
-              <h2 className="font-headline-xl text-headline-xl text-on-surface uppercase border-l-4 border-data-purple pl-3 flex items-center gap-3">
-                <CalendarClock className="text-data-purple w-6 h-6" /> Airing Now
+              <h2 className="font-headline-xl text-xl md:text-headline-xl text-on-surface uppercase border-l-4 border-data-purple pl-3 flex items-center gap-3">
+                <CalendarClock className="text-data-purple w-5 h-5 md:w-6 md:h-6" /> Airing Now
               </h2>
               <div className="flex items-center gap-2">
                 <Link
@@ -285,7 +285,7 @@ export default function HomeClient({ initialHeroAnime = [] }: HomeClientProps) {
                   type="button"
                   aria-label="Scroll airing anime left"
                   onClick={() => scroll(scheduleRef, 'left')}
-                  className="bg-surface-container border border-outline-variant hover:border-data-purple hover:text-data-purple p-2 text-on-surface-variant transition-[transform,border-color,color] duration-200 active:scale-95 clip-corner cursor-pointer"
+                  className="hidden md:flex bg-surface-container border border-outline-variant hover:border-data-purple hover:text-data-purple p-2 text-on-surface-variant transition-[transform,border-color,color] duration-200 active:scale-95 clip-corner cursor-pointer"
                 >
                   <ChevronLeft className="w-5 h-5" />
                 </button>
@@ -293,7 +293,7 @@ export default function HomeClient({ initialHeroAnime = [] }: HomeClientProps) {
                   type="button"
                   aria-label="Scroll airing anime right"
                   onClick={() => scroll(scheduleRef, 'right')}
-                  className="bg-surface-container border border-outline-variant hover:border-data-purple hover:text-data-purple p-2 text-on-surface-variant transition-[transform,border-color,color] duration-200 active:scale-95 clip-corner cursor-pointer"
+                  className="hidden md:flex bg-surface-container border border-outline-variant hover:border-data-purple hover:text-data-purple p-2 text-on-surface-variant transition-[transform,border-color,color] duration-200 active:scale-95 clip-corner cursor-pointer"
                 >
                   <ChevronRight className="w-5 h-5" />
                 </button>
@@ -306,11 +306,11 @@ export default function HomeClient({ initialHeroAnime = [] }: HomeClientProps) {
                     <div
                       key={`sched-skel-${idx}`}
                       aria-hidden="true"
-                      className="shrink-0 w-70 h-24 bg-surface-container-low border border-outline-variant/20 clip-corner animate-pulse"
+                      className="shrink-0 w-60 md:w-70 h-22 md:h-24 bg-surface-container-low border border-outline-variant/20 clip-corner animate-pulse"
                     />
                   ))
                 : scheduleAnime.map((anime, idx) => (
-                <Link key={`schedule-${anime.idMal || anime.id}-${idx}`} href={`/anime/${anime.idMal || anime.id}`} className="relative shrink-0 w-70 h-24 bg-surface-container-low border border-outline-variant/30 flex items-center p-3 gap-4 group hover:border-data-purple hover:bg-surface-container transition-[transform,border-color,background-color] duration-200 active:scale-[0.98] snap-start clip-corner">
+                <Link key={`schedule-${anime.idMal || anime.id}-${idx}`} href={`/anime/${anime.idMal || anime.id}`} className="relative shrink-0 w-60 md:w-70 h-22 md:h-24 bg-surface-container-low border border-outline-variant/30 flex items-center p-2.5 md:p-3 gap-3 md:gap-4 group hover:border-data-purple hover:bg-surface-container transition-[transform,border-color,background-color] duration-200 active:scale-[0.98] snap-start clip-corner">
                   <div className="relative w-16 h-full shrink-0 overflow-hidden">
                     <Image src={anime.coverImage.large} alt={anime.title.english || anime.title.romaji || ""} fill unoptimized sizes="64px" decoding="async" className="object-cover group-hover:scale-105 transition-transform duration-300 ease-out" />
                   </div>
@@ -331,7 +331,7 @@ export default function HomeClient({ initialHeroAnime = [] }: HomeClientProps) {
         {/* Top Anime This Week (Expanded Bento Style) */}
         {(!loadTopThisWeek || isTopPending || (topThisWeek && topThisWeek.length > 0)) && (
           <section ref={topSectionRef} className="px-margin-mobile md:px-margin-desktop py-10 border-y border-outline-variant/15 [content-visibility:auto] [contain-intrinsic-size:auto_520px]">
-            <h2 className="font-headline-xl text-headline-xl text-on-surface uppercase border-l-4 border-cyber-cyan pl-3 mb-stack-lg">
+            <h2 className="font-headline-xl text-xl md:text-headline-xl text-on-surface uppercase border-l-4 border-cyber-cyan pl-3 mb-stack-lg">
               Top Anime This Week
             </h2>
             {(!loadTopThisWeek || isTopPending) && topThisWeek.length === 0 ? (
@@ -410,7 +410,7 @@ export default function HomeClient({ initialHeroAnime = [] }: HomeClientProps) {
         {(!loadRecentEpisodes || isRecentPending || (recentEpisodes && recentEpisodes.length > 0)) && (
           <section ref={recentSectionRef} className="px-margin-mobile md:px-margin-desktop py-4 [content-visibility:auto] [contain-intrinsic-size:auto_760px]">
             <div className="flex justify-between items-end mb-stack-lg">
-              <h2 className="font-headline-xl text-headline-xl text-on-surface uppercase border-l-4 border-cyber-cyan pl-3">
+              <h2 className="font-headline-xl text-xl md:text-headline-xl text-on-surface uppercase border-l-4 border-cyber-cyan pl-3">
                 Recent Releases
               </h2>
               <Link

@@ -333,21 +333,46 @@ export default function AnimeClient({ id }: AnimeClientProps) {
 
         <div className="relative z-20 w-full px-margin-mobile md:px-margin-desktop pt-24 md:pt-32 lg:pt-36 pb-10 md:pb-12">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-end">
-            <div className="lg:col-span-7 flex flex-col md:flex-row items-start md:items-center gap-6 min-w-0">
-              <div className="relative w-32 h-48 md:w-44 md:h-64 lg:w-48 lg:h-72 shrink-0 border-2 border-outline-variant/30 shadow-[0_0_30px_rgba(255,0,60,0.2)] clip-corner bg-surface-container overflow-hidden hidden md:block">
-                <Image
-                  src={anime.coverImage.extraLarge || anime.coverImage.large}
-                  alt={anime.title.english || anime.title.romaji || ""}
-                  fill
-                  unoptimized
-                  sizes="(max-width: 768px) 128px, 192px"
-                  className="object-cover"
-                  priority
-                />
+            <div className="lg:col-span-7 flex flex-col gap-4 md:flex-row md:items-center md:gap-6 min-w-0">
+              <div className="flex items-end gap-4 md:block min-w-0">
+                <div className="relative w-24 h-36 md:w-44 md:h-64 lg:w-48 lg:h-72 shrink-0 border-2 border-outline-variant/30 shadow-[0_0_30px_rgba(255,0,60,0.2)] clip-corner bg-surface-container overflow-hidden">
+                  <Image
+                    src={anime.coverImage.extraLarge || anime.coverImage.large}
+                    alt={anime.title.english || anime.title.romaji || ""}
+                    fill
+                    unoptimized
+                    sizes="(max-width: 768px) 96px, 192px"
+                    className="object-cover"
+                    priority
+                  />
+                </div>
+                <div className="flex-1 min-w-0 md:hidden flex flex-col gap-2 pb-0.5">
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <span className="font-label-caps text-cyber-cyan uppercase tracking-widest border border-cyber-cyan px-2 py-0.5 text-[11px] clip-corner bg-cyber-cyan/10">
+                      {anime.format || "TV"}
+                    </span>
+                    {anime.seasonYear && (
+                      <span className="font-label-caps text-on-surface-variant text-[11px]">
+                        {anime.seasonYear}
+                      </span>
+                    )}
+                    <span className="font-label-caps text-on-surface-variant text-[11px] uppercase">
+                      &bull; {anime.status?.replace('_', ' ')}
+                    </span>
+                  </div>
+                  <AnimeTitleLogo
+                    anilistId={anime.id}
+                    malId={anime.idMal}
+                    title={anime.title.english || anime.title.romaji || "Anime"}
+                    format={anime.format}
+                    size="details"
+                    fallbackClassName="block font-headline-xl text-2xl text-white leading-tight drop-shadow-[0_0_10px_rgba(255,255,255,0.2)] line-clamp-3"
+                  />
+                </div>
               </div>
 
               <div className="flex-1 min-w-0 flex flex-col gap-3">
-              <div className="flex flex-wrap items-center gap-2 mb-1">
+              <div className="hidden md:flex flex-wrap items-center gap-2 mb-1">
                 <span className="font-label-caps text-cyber-cyan uppercase tracking-widest border border-cyber-cyan px-2 py-0.5 text-xs clip-corner bg-cyber-cyan/10">
                   {anime.format || "TV"}
                 </span>
@@ -361,14 +386,16 @@ export default function AnimeClient({ id }: AnimeClientProps) {
                 </span>
               </div>
 
-              <AnimeTitleLogo
-                anilistId={anime.id}
-                malId={anime.idMal}
-                title={anime.title.english || anime.title.romaji || "Anime"}
-                format={anime.format}
-                size="details"
-                fallbackClassName="block font-headline-xl text-3xl md:text-5xl lg:text-display text-white leading-tight drop-shadow-[0_0_10px_rgba(255,255,255,0.2)]"
-              />
+              <div className="hidden md:block">
+                <AnimeTitleLogo
+                  anilistId={anime.id}
+                  malId={anime.idMal}
+                  title={anime.title.english || anime.title.romaji || "Anime"}
+                  format={anime.format}
+                  size="details"
+                  fallbackClassName="block font-headline-xl text-3xl md:text-5xl lg:text-display text-white leading-tight drop-shadow-[0_0_10px_rgba(255,255,255,0.2)]"
+                />
+              </div>
 
               <div className="flex flex-wrap items-center gap-4 mt-2">
                 <div className="flex items-center gap-1.5 text-neon-crimson font-bold font-headline-lg">
@@ -402,7 +429,7 @@ export default function AnimeClient({ id }: AnimeClientProps) {
               <div className="flex flex-wrap items-center gap-3 sm:gap-4 mt-4 sm:mt-6">
                 <Link
                   href={`/watch/${id}/${targetEpisode}?lang=${finalResumeLang}`}
-                  className="flex items-center justify-center gap-2 bg-neon-crimson text-void-black font-label-caps font-bold px-6 sm:px-8 py-3.5 sm:py-4 clip-corner hover:bg-white transition-[transform,background-color,color] duration-200 sm:scale-105 active:scale-95 group"
+                  className="inline-flex items-center justify-center gap-2 bg-neon-crimson text-void-black font-label-caps text-xs sm:text-sm font-bold px-5 sm:px-8 py-3 sm:py-4 clip-corner hover:bg-white transition-[transform,background-color,color] duration-200 sm:scale-105 active:scale-95 group"
                 >
                   <Play className="w-5 h-5 fill-void-black group-hover:scale-110 transition-transform duration-200" />
                   {resumeInfo?.hasProgress
@@ -429,7 +456,7 @@ export default function AnimeClient({ id }: AnimeClientProps) {
             </div>
 
             <aside className="lg:col-span-5 min-w-0">
-              <div className="synopsis-copy bg-void-black/65 border border-outline-variant/25 border-l-2 border-l-neon-crimson/70 p-5 md:p-6 clip-corner">
+              <div className="synopsis-copy bg-transparent border-0 p-0 md:bg-void-black/65 md:border md:border-outline-variant/25 md:border-l-2 md:border-l-neon-crimson/70 md:p-6 md:clip-corner">
                 <h2 className="mb-3 font-label-caps text-xs uppercase tracking-widest text-cyber-cyan">
                   SYNOPSIS
                 </h2>
@@ -501,12 +528,12 @@ export default function AnimeClient({ id }: AnimeClientProps) {
             </div>
 
             {visibleRelations.length > 0 && (
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 pb-4">
+              <div className="flex overflow-x-auto snap-x snap-mandatory hide-scrollbar gap-3 md:grid md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 md:gap-4 pb-2 md:pb-4">
                 {visibleRelations.map((rel, idx) => (
                   <Link
                     key={`${rel.idMal || rel.id}-${rel.relationType}-${idx}`}
                     href={`/anime/${rel.idMal}`}
-                    className="flex gap-4 group hover:bg-surface-glass p-3 transition-[transform,border-color,background-color] duration-200 active:scale-[0.98] border border-outline-variant/30 hover:border-neon-crimson clip-corner bg-surface-container/30"
+                    className="shrink-0 w-[76vw] sm:w-[46vw] md:w-auto snap-start flex gap-4 group hover:bg-surface-glass p-3 transition-[transform,border-color,background-color] duration-200 active:scale-[0.98] border border-outline-variant/30 hover:border-neon-crimson clip-corner bg-surface-container/30"
                   >
                     <div className="relative w-16 h-24 shrink-0 bg-surface-container overflow-hidden clip-corner">
                       {(rel.coverImage?.large || rel.coverImage?.extraLarge) && (
@@ -620,7 +647,7 @@ export default function AnimeClient({ id }: AnimeClientProps) {
             </div>
           )}
 
-          <div className="grid grid-cols-5 md:grid-cols-10 gap-2">
+          <div className="grid grid-cols-4 sm:grid-cols-6 md:grid-cols-10 gap-2">
             {currentEpisodes.length > 0 ? (
               currentEpisodes.map((epNum) => {
                 const targetLang = (language === "dub" && counts && counts.is_dub !== null && epNum > counts.is_dub) ? "sub" : language;
@@ -628,7 +655,7 @@ export default function AnimeClient({ id }: AnimeClientProps) {
 
                 return (
                   <Link key={epNum} href={`/watch/${id}/${epNum}?lang=${targetLang}`}>
-                    <div className={`relative bg-surface-container hover:bg-neon-crimson hover:text-void-black text-on-surface border transition-[transform,background-color,border-color,color] duration-150 active:scale-95 clip-chip text-center cursor-pointer flex items-center justify-center p-3 font-headline-lg ${
+                    <div className={`relative min-h-11 bg-surface-container hover:bg-neon-crimson hover:text-void-black text-on-surface border transition-[transform,background-color,border-color,color] duration-150 active:scale-95 clip-chip text-center cursor-pointer flex items-center justify-center p-3 font-headline-lg ${
                       isCurrentWatchEp
                         ? 'border-cyber-cyan text-cyber-cyan shadow-[0_0_10px_rgba(0,240,255,0.3)] bg-cyber-cyan/10 font-bold'
                         : 'border-outline-variant hover:border-neon-crimson'

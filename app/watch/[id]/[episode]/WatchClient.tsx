@@ -503,7 +503,7 @@ export default function WatchClient({ id, episode }: WatchClientProps) {
   const currentEpisodes = Array.from({ length: Math.max(0, endEp - startEp + 1) }, (_, i) => startEp + i);
 
   return (
-    <div className="flex-1 bg-void-black min-h-screen pb-20 pt-18">
+    <div className="flex-1 bg-void-black min-h-screen pb-20 pt-14 md:pt-18">
       {/* Navigation Bar / Return */}
       <div className="w-full bg-void-black px-margin-mobile md:px-margin-desktop py-2.5 flex items-center gap-4">
         <Link href={`/anime/${id}`} className="text-on-surface-variant hover:text-cyber-cyan transition-colors flex items-center gap-2 group">
@@ -518,7 +518,7 @@ export default function WatchClient({ id, episode }: WatchClientProps) {
         {/* Left Column: Player, Controls, Episodes, Comments */}
         <div className="lg:col-span-8 flex flex-col gap-stack-lg">
           {/* Video Player Section */}
-          <section className="w-full bg-black relative">
+          <section className="-mx-margin-mobile lg:mx-0 w-[calc(100%+2*var(--spacing-margin-mobile))] lg:w-full bg-black relative">
             <div ref={playerRef} className="w-full aspect-video bg-surface-container flex items-center justify-center shadow-[0_0_30px_rgba(255,0,60,0.15)] relative">
               {/* Iframe key removes episode so it doesn't unmount on auto-next, allowing fullscreen preservation */}
               <iframe
@@ -717,7 +717,7 @@ export default function WatchClient({ id, episode }: WatchClientProps) {
               </div>
             )}
             
-            <div className="grid grid-cols-5 md:grid-cols-10 gap-2 max-h-100 overflow-y-auto pr-2 custom-scrollbar">
+            <div className="grid grid-cols-4 sm:grid-cols-6 md:grid-cols-10 gap-2 max-h-100 overflow-y-auto pr-2 custom-scrollbar">
               {currentEpisodes.length > 0 ? (
                 currentEpisodes.map((epNum) => {
                   const isCurrent = epNum.toString() === episode;
@@ -727,7 +727,7 @@ export default function WatchClient({ id, episode }: WatchClientProps) {
                   
                   return (
                     <Link key={epNum} href={`/watch/${id}/${epNum}?lang=${targetLang}`}>
-                      <div className={`flex items-center justify-center p-3 font-headline-lg transition-colors clip-chip text-center cursor-pointer border ${
+                      <div className={`min-h-11 flex items-center justify-center p-3 font-headline-lg transition-colors clip-chip text-center cursor-pointer border ${
                         isCurrent 
                         ? 'bg-neon-crimson text-void-black border-neon-crimson shadow-[0_0_10px_rgba(255,0,60,0.5)] font-bold' 
                         : 'bg-surface-container hover:bg-neon-crimson hover:text-void-black text-on-surface border-outline-variant hover:border-neon-crimson hover:shadow-[0_0_10px_rgba(255,0,60,0.5)]'
@@ -749,10 +749,10 @@ export default function WatchClient({ id, episode }: WatchClientProps) {
         {/* Right Column: Anime Info & Recommendations */}
         <div className="lg:col-span-4 flex flex-col gap-stack-lg">
           {/* Anime Info Context */}
-          <div className="bg-surface-container/50 border border-outline-variant/30 clip-corner relative overflow-hidden group">
+          <div className="bg-transparent border-0 border-t border-outline-variant/20 pt-5 lg:pt-0 lg:bg-surface-container/50 lg:border lg:border-outline-variant/30 lg:clip-corner relative overflow-hidden group">
             {/* Faded Banner Background */}
             {(anime.bannerImage || anime.coverImage?.extraLarge) && (
-              <div className="absolute inset-0 z-0">
+              <div className="hidden lg:block absolute inset-0 z-0">
                 <Image 
                   src={anime.bannerImage || anime.coverImage?.extraLarge || ""}
                   alt="Banner"
@@ -767,7 +767,7 @@ export default function WatchClient({ id, episode }: WatchClientProps) {
               </div>
             )}
             
-            <div className="p-5 flex flex-col gap-4 relative z-10">
+            <div className="px-0 lg:p-5 flex flex-col gap-4 relative z-10">
               <div className="flex gap-4 items-start">
                 <div className="relative w-24 h-36 shrink-0 border border-outline-variant/30 shadow-[0_0_15px_rgba(255,0,60,0.2)]">
                   <Image 
